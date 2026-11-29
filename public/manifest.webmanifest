@@ -10,6 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
+  "prefer_related_applications": false,
+  "launch_handler": { "client_mode": "navigate-existing" },
   "background_color": "#111318",
   "theme_color": "#FF8A3D",
   "categories": ["finance", "business"],

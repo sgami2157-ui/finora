@@ -1,9 +1,21 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "2.4.0";
+export const APP_VERSION = "2.5.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "2.5.0", date: "2026-11-29", title: "Perbaikan tampilan HP",
+    groups: [
+      { label: "Tampilan", items: [
+        "Filter Transaksi di HP: kolom pencarian satu baris penuh, Dari dan Sampai berdampingan.",
+        "Input tanggal terlihat jelas di iPhone (tinggi, format, dan ikon kalender).",
+        "Tabel di HP: nama akun boleh turun baris sehingga kolom Debit/Kredit tidak terpotong.",
+        "Respons sentuh pada tombol, chip, dan kartu daftar.",
+      ] },
+      { label: "Aplikasi (PWA)", items: ["Manifest ditambah launch_handler dan prefer_related_applications."] },
+    ],
+  },
   {
     version: "2.4.0", date: "2026-11-29", title: "Aplikasi terpasang yang selalu sinkron",
     groups: [

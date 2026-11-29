@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 2.5.0 — 2026-11-29
+Perbaikan tampilan HP: filter Transaksi, input tanggal iOS, tabel tidak terpotong, respons sentuh.
+
 ## 2.4.0 — 2026-11-29
 Aplikasi terpasang selalu sinkron dengan web utama: pemberitahuan versi baru, status koneksi, tombol pasang, panel Aplikasi di Pengaturan, cache aset statis, halaman cadangan APK.
 
