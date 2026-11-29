@@ -6,6 +6,7 @@ import { fmtDate } from "@/lib/format";
 import BackupPanel from "./BackupPanel";
 import PushToggle from "@/components/PushToggle";
 import SecurityPanel from "@/components/SecurityPanel";
+import AppInfoPanel from "@/components/AppInfoPanel";
 
 const MESSAGES: Record<string, string> = {
   ok: "Google Drive berhasil terhubung dan terverifikasi.",
@@ -49,6 +50,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             )}
           </Panel>
         )}
+        <Panel title="Aplikasi" desc="Versi terpasang dan sinkron dengan web utama">
+          <AppInfoPanel />
+        </Panel>
         <Panel title="Keamanan akun" desc="Verifikasi dua langkah dan manajemen sesi">
           <SecurityPanel />
         </Panel>

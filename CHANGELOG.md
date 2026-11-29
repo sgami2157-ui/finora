@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 2.4.0 — 2026-11-29
+Aplikasi terpasang selalu sinkron dengan web utama: pemberitahuan versi baru, status koneksi, tombol pasang, panel Aplikasi di Pengaturan, cache aset statis, halaman cadangan APK.
+
 ## 2.3.0 — 2026-11-25
 Mode Makanan & Minuman: saran takaran bahan per porsi (11 menu umum), biaya per porsi, harga jual saran, rencana bahan, resep tersimpan (migrasi 0017, RPC save_recipe).
 

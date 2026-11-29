@@ -1,9 +1,22 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "2.3.0";
+export const APP_VERSION = "2.4.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "2.4.0", date: "2026-11-29", title: "Aplikasi terpasang yang selalu sinkron",
+    groups: [
+      { label: "Aplikasi (PWA & APK)", items: [
+        "Pemberitahuan otomatis saat ada versi baru di web utama, dengan tombol Perbarui sekarang. Dicek saat aplikasi dibuka, saat kembali aktif, dan berkala.",
+        "Banner status koneksi: aplikasi memberi tahu saat offline dan saat tersambung kembali.",
+        "Tombol Pasang aplikasi (Android/Chrome) dan petunjuk untuk iPhone.",
+        "Panel Aplikasi di Pengaturan: versi dan build terpasang, status sinkron dengan server, cek pembaruan manual.",
+        "Aset statis yang sudah bernomor versi disimpan di perangkat agar aplikasi terbuka lebih cepat. Data keuangan dan halaman login tidak pernah disimpan di perangkat.",
+        "APK menampilkan halaman cadangan dengan tombol Coba lagi bila koneksi gagal. Isi APK tetap dimuat dari web utama, sehingga selalu sama dengan web.",
+      ] },
+    ],
+  },
   {
     version: "2.3.0", date: "2026-11-25", title: "Mode Makanan & Minuman",
     groups: [

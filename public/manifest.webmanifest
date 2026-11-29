@@ -8,6 +8,7 @@
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#111318",
   "theme_color": "#FF8A3D",
@@ -19,6 +20,8 @@
   ],
   "shortcuts": [
     { "name": "Dashboard", "url": "/dashboard", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Penjualan", "url": "/sales", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kas & Bank", "url": "/cash", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Laporan", "url": "/reports", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

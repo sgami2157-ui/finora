@@ -6,6 +6,7 @@ const CSP = ["frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", 
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  env: { NEXT_PUBLIC_BUILD_ID: (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 7) },
   headers: async () => [
     {
       source: "/(.*)",

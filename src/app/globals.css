@@ -784,3 +784,11 @@ select, .form .field select, .pay-form .field select { padding-right: 36px; }
   .recipe-row > .bell-x { grid-column: 2; grid-row: 1; }
   .recipe-sum { grid-template-columns: 1fr; } .recipe-plan ul { grid-template-columns: 1fr; }
 }
+
+/* v2.4 — bilah status aplikasi (offline / versi baru / tersambung) */
+.sync-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 70; display: flex; align-items: center; gap: 12px; max-width: min(92vw, 520px); padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; background: var(--panel, #1b1e25); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: sync-in .25s ease backwards; }
+.sync-bar.warn { border-color: #e5a23a; } .sync-bar.ok { border-color: #34d399; } .sync-bar.info { border-color: var(--primary); }
+.sync-bar button { background: var(--primary); color: #111318; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 700; white-space: nowrap; }
+@keyframes sync-in { from { opacity: 0; translate: 0 8px; } }
+@media (min-width: 900px) { .sync-bar { bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) { .sync-bar { animation: none; } }

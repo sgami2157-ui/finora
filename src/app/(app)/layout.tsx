@@ -6,6 +6,7 @@ import Sidebar from "@/components/Sidebar";
 import QuickAdd from "@/components/QuickAdd";
 import AppBar from "@/components/AppBar";
 import WhatsNew from "@/components/WhatsNew";
+import AppSync from "@/components/AppSync";
 import IdleGuard from "@/components/IdleGuard";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <a href="#main" className="skip-link">Lewati ke konten</a>
       <main className="main" id="main" tabIndex={-1}>
         <AppBar />
+        <AppSync />
         <WhatsNew />
         {children}
       </main>
