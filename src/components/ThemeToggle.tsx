@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 
 type Theme = "dark" | "light";
 const KEY = "finora:theme";
-const META: Record<Theme, string> = { dark: "#111318", light: "#f6f7f9" };
+const META: Record<Theme, string> = { dark: "#0b1220", light: "#f8fafc" };
 
 function apply(t: Theme) {
   document.documentElement.dataset.theme = t;
@@ -16,9 +16,9 @@ function apply(t: Theme) {
  * (diset skrip awal di <head> agar tidak berkedip). Ikon diganti lewat CSS, jadi tidak ada kedipan ikon.
  */
 export default function ThemeToggle({ className = "" }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   useEffect(() => {
-    const t: Theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    const t: Theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
     setTheme(t); apply(t);
     // Sinkron antar tab: ganti tema di satu tab, tab lain ikut berubah.
     const onStorage = (e: StorageEvent) => {

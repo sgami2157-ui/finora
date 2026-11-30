@@ -22,7 +22,7 @@ jobs:
         run: node -e "const f='capacitor.config.json',c=require('./'+f);const u='${{ inputs.url }}';c.server.url=u;c.server.allowNavigation[0]=new URL(u).host;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
       - run: npm install
       - run: npx cap add android
-      - run: npx capacitor-assets generate --android --iconBackgroundColor '#FF8A3D' --iconBackgroundColorDark '#FF8A3D'
+      - run: npx capacitor-assets generate --android --iconBackgroundColor '#1d4ed8' --iconBackgroundColorDark '#1d4ed8'
       - run: npx cap sync android
       - name: Build APK debug
         working-directory: mobile/android

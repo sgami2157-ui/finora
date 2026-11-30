@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.0.0 — 2026-11-30
+Desain baru tahap 1: palet navy terang-dulu, Inter, Tailwind + komponen shadcn, Recharts, TanStack Table, transisi halaman, skeleton, layar error.
+
 ## 2.5.0 — 2026-11-29
 Perbaikan tampilan HP: filter Transaksi, input tanggal iOS, tabel tidak terpotong, respons sentuh.
 

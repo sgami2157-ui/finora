@@ -8,5 +8,5 @@
     "errorPath": "error.html",
     "allowNavigation": ["finora-appfuture.vercel.app", "*.supabase.co", "accounts.google.com"]
   },
-  "android": { "allowMixedContent": false, "backgroundColor": "#111318" }
+  "android": { "allowMixedContent": false, "backgroundColor": "#f8fafc" }
 }

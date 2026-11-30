@@ -1,9 +1,25 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "2.5.0";
+export const APP_VERSION = "3.0.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.0.0", date: "2026-11-30", title: "Desain baru: navy, terang dulu (tahap 1)",
+    groups: [
+      { label: "Tampilan", items: [
+        "Palet baru navy/biru dengan hijau emerald untuk angka positif. Mode terang menjadi bawaan; mode gelap tetap tersedia lewat tombol tema.",
+        "Font Inter, jarak dan sudut seragam, bayangan dikurangi.",
+        "Transisi halaman yang halus, kerangka pemuatan yang mirip isi halaman, dan layar error dengan tombol Coba lagi.",
+      ] },
+      { label: "Komponen", items: [
+        "Fondasi komponen gaya shadcn/ui (tombol, kartu, lencana, input, dialog, menu, tabel) dengan Tailwind CSS.",
+        "Grafik arus kas memakai Recharts dengan tooltip interaktif.",
+        "Tabel Transaksi memakai TanStack Table: urut per kolom dan halaman.",
+        "Halaman lain dimigrasikan bertahap; semua fitur dan data tetap sama.",
+      ] },
+    ],
+  },
   {
     version: "2.5.0", date: "2026-11-29", title: "Perbaikan tampilan HP",
     groups: [

@@ -1,8 +1,9 @@
+import TransactionsTable from "@/components/v2/TransactionsTable";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
 import { fmtDate } from "@/lib/format";
-import { Badge, Empty, PageHead, Panel } from "@/components/ui";
+import { Empty, PageHead, Panel } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 
 type Inv = { id: string; type: string; number: string; issue_date: string; total: number | string; created_at: string; notes?: string | null };
@@ -82,17 +83,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
             <div className="empty-actions"><a className="btn primary" href="/sales">Catat penjualan</a><a className="btn ghost" href="/expenses">Catat biaya</a></div>
           </Empty>
         ) : (
-          <div className="table-wrap"><table>
-            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Referensi</th><th className="num">Jumlah</th></tr></thead>
-            <tbody>{items.map((t) => (
-              <tr key={t.key}>
-                <td>{fmtDate(t.date)}</td>
-                <td><Badge tone={t.kind === "sale" ? "pos" : t.kind === "payment" ? "pri" : t.kind === "expense" ? "warn" : "muted"}>{LABEL[t.kind] ?? t.kind}</Badge></td>
-                <td>{t.ref !== "–" ? <a className="mono link" href={`/invoices/${t.inv}`}>{t.ref}</a> : <span className="mono">{t.ref}</span>}{t.note && <small className="sub">{t.note}</small>}</td>
-                <td className="num">{t.inflow === null ? "" : t.inflow ? "+ " : "− "}{idr(t.amount)}</td>
-              </tr>))}
-            </tbody>
-          </table></div>
+          <TransactionsTable rows={items.map((t) => ({
+            key: t.key, date: t.date, dateLabel: fmtDate(t.date), kind: t.kind, kindLabel: LABEL[t.kind] ?? t.kind,
+            variant: t.kind === "sale" ? "success" : t.kind === "payment" ? "primary" : t.kind === "expense" ? "warn" : "muted",
+            ref: t.ref, inv: t.inv, note: t.note, amount: t.amount, amountLabel: idr(t.amount), sign: t.inflow === null ? "" : t.inflow ? "+" : "−",
+          }))} />
         )}
       </Panel>
     </>

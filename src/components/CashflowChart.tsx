@@ -1,3 +1,5 @@
+"use client";
+import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 import { compactIDR, fmtDate } from "@/lib/format";
 import { idr, type Gran, type PeriodPoint } from "@/lib/data";
 
@@ -9,46 +11,46 @@ function lab(p: string, g: Gran) {
   return `${d} ${MON[m - 1]}`;
 }
 
-/** Pendapatan, pengeluaran (batang) dan arus kas bersih (garis). SVG server; tooltip lewat <title> saat hover/sentuh. */
+type Row = { period: string; label: string; revenue: number; expense: number; net: number };
+
+function ChartTip({ active, payload }: { active?: boolean; payload?: { payload: Row }[] }) {
+  if (!active || !payload?.length) return null;
+  const r = payload[0].payload;
+  const line = (c: string, n: string, v: number) => (
+    <div className="flex items-center justify-between gap-6"><span className="inline-flex items-center gap-2"><i className="size-2 rounded-full" style={{ background: c }} />{n}</span><strong className="tabular-nums">{idr(Math.round(v * 100))}</strong></div>
+  );
+  return (
+    <div className="grid gap-1 rounded-lg border border-line bg-surface px-3 py-2 text-xs text-ink shadow-card">
+      <div className="font-semibold text-subtle">{fmtDate(r.period)}</div>
+      {line("var(--primary)", "Pendapatan", r.revenue)}
+      {line("var(--secondary)", "Pengeluaran", r.expense)}
+      {line("var(--success)", "Arus kas bersih", r.net)}
+    </div>
+  );
+}
+
+/** Pendapatan, pengeluaran (batang) dan arus kas bersih (garis), memakai Recharts. Nilai dari server dalam sen. */
 export default function CashflowChart({ points, gran }: { points: PeriodPoint[]; gran: Gran }) {
-  const W = 640, H = 250, L = 54, R = 10, T = 14, B = 30;
-  const rows = points.map((p) => ({ ...p, exp: p.cogs + p.expense }));
-  const vals = rows.flatMap((r) => [r.revenue, r.exp, r.cashNet]).map((v) => v / 100);
-  const max = Math.max(1, ...vals), min = Math.min(0, ...vals);
-  // Skala "cantik": langkah 1/2/5 × 10^k, ±4 garis bantu, selalu memuat angka 0.
-  const raw = (max - min) / 4 || 1, pow = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = ([1, 2, 5, 10].find((m) => m * pow >= raw) ?? 10) * pow;
-  const top = Math.ceil(max / step) * step, bot = Math.floor(min / step) * step;
-  const iw = W - L - R, ih = H - T - B;
-  const y = (v: number) => T + ih - ((v - bot) / (top - bot || 1)) * ih;
-  const band = iw / rows.length, bw = Math.min(22, band / 3.2);
-  const ticks: number[] = []; for (let t = bot; t <= top + step / 2; t += step) ticks.push(Math.round(t * 100) / 100);
-  // Label sumbu-x dijarangkan agar tidak bertumpuk (maks. ±6 label; label terakhir selalu tampil).
+  const rows: Row[] = points.map((p) => ({ period: p.period, label: lab(p.period, gran), revenue: p.revenue / 100, expense: (p.cogs + p.expense) / 100, net: p.cashNet / 100 }));
   const every = Math.max(1, Math.ceil(rows.length / 6));
-  const showLab = (i: number) => (rows.length - 1 - i) % every === 0;
-  const dense = rows.length > 10;
-  const line = rows.map((r, i) => `${i ? "L" : "M"}${(L + band * i + band / 2).toFixed(1)},${y(r.cashNet / 100).toFixed(1)}`).join(" ");
+  const summary = `Arus kas ${rows.length} periode. ` + rows.map((r) => `${r.label}: pendapatan ${compactIDR(r.revenue)}, pengeluaran ${compactIDR(r.expense)}, bersih ${compactIDR(r.net)}`).join("; ");
+  const axis = { fontSize: 12, fill: "var(--muted)" };
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-label={`Arus kas ${rows.length} periode. ` + rows.map((r) => `${lab(r.period, gran)}: pendapatan ${compactIDR(r.revenue / 100)}, pengeluaran ${compactIDR(r.exp / 100)}, arus kas bersih ${compactIDR(r.cashNet / 100)}`).join("; ")}>
-        {ticks.map((t) => (
-          <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} className={`grid-line ${t === 0 ? "zero" : ""}`} /><text x={L - 8} y={y(t) + 4} textAnchor="end" className="axis">{compactIDR(t)}</text></g>
-        ))}
-        {rows.map((r, i) => {
-          const cx = L + band * i + band / 2;
-          return (
-            <g key={r.period} className="cf-col" tabIndex={0}>
-              <title>{`${fmtDate(r.period)}\nPendapatan ${idr(r.revenue)}\nPengeluaran ${idr(r.exp)}\nArus kas bersih ${idr(r.cashNet)}`}</title>
-              <rect x={cx - band / 2} y={T} width={band} height={ih} className="cf-hit" />
-              <rect x={cx - bw - 1} y={y(r.revenue / 100)} width={bw} height={Math.max(0, y(0) - y(r.revenue / 100))} rx={3} className="bar-rev" />
-              <rect x={cx + 1} y={y(r.exp / 100)} width={bw} height={Math.max(0, y(0) - y(r.exp / 100))} rx={3} className="bar-exp" />
-              {showLab(i) && <text x={cx} y={H - 9} textAnchor="middle" className="axis">{lab(r.period, gran)}</text>}
-            </g>
-          );
-        })}
-        <path d={line} className="cf-line" fill="none" pathLength={1} />
-        {rows.map((r, i) => <circle key={r.period} cx={L + band * i + band / 2} cy={y(r.cashNet / 100)} r={dense ? 2.5 : 3.5} className="cf-dot" />)}
-      </svg>
+      <div role="img" aria-label={summary} className="h-[260px] w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={2}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis dataKey="label" tickLine={false} axisLine={false} tick={axis} interval={every - 1} tickMargin={8} />
+            <YAxis tickLine={false} axisLine={false} tick={axis} width={58} tickFormatter={(v: number) => compactIDR(v)} />
+            <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.5} />
+            <Tooltip content={<ChartTip />} cursor={{ fill: "var(--w05)" }} />
+            <Bar dataKey="revenue" name="Pendapatan" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={22} animationDuration={600} />
+            <Bar dataKey="expense" name="Pengeluaran" fill="var(--secondary)" radius={[4, 4, 0, 0]} maxBarSize={22} animationDuration={600} />
+            <Line dataKey="net" name="Arus kas bersih" type="monotone" stroke="var(--success)" strokeWidth={2.5} dot={{ r: rows.length > 10 ? 2.5 : 3.5, fill: "var(--success)", strokeWidth: 0 }} activeDot={{ r: 5 }} animationDuration={800} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
       <div className="legend"><span><i className="dot rev" />Pendapatan</span><span><i className="dot exp" />Pengeluaran (HPP + beban)</span><span><i className="dot net" />Arus kas bersih</span></div>
     </div>
   );
