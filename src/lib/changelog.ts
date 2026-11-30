@@ -1,9 +1,13 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.1.0";
+export const APP_VERSION = "3.1.1";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.1.1", date: "2026-11-30", title: "Dokumentasi sistem desain",
+    groups: [{ label: "Pengembangan", items: ["Dokumen sistem desain: token, komponen, dan aturan migrasi Tailwind (docs/DESIGN_SYSTEM.md)."] }],
+  },
   {
     version: "3.1.0", date: "2026-11-30", title: "Desain baru tahap 2: tabel dan tema terang",
     groups: [
