@@ -1,6 +1,6 @@
 // Service worker FINORA: halaman offline, cache aset statis bernomor versi, dan notifikasi push.
 // Data keuangan, API, dan halaman berotentikasi TIDAK pernah disimpan di cache perangkat.
-const V = "finora-sw-v3";
+const V = "finora-sw-v4";
 const OFFLINE = "/offline.html";
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll([OFFLINE, "/icon-192.png"]))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
