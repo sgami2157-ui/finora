@@ -2,13 +2,17 @@ import animate from "tailwindcss-animate";
 
 /**
  * Tailwind dipasang bertahap. Preflight DIMATIKAN sampai semua halaman bermigrasi, supaya CSS lama tidak rusak.
- * `content` hanya memindai komponen baru (ui/ dan v2/); halaman yang sudah dimigrasi ditambahkan ke daftar ini.
+ * `content` hanya memindai berkas yang sudah memakai kelas Tailwind (menghindari bentrok dengan nama kelas CSS lama); tambahkan berkas yang dimigrasi ke daftar ini.
  * Seluruh warna memakai token CSS di globals.css (terang + gelap), jadi satu sumber kebenaran.
  */
 const rgb = (v) => `rgb(var(${v}) / <alpha-value>)`;
 export default {
   darkMode: ["selector", '[data-theme="dark"]'],
-  content: ["./src/components/ui/**/*.{ts,tsx}", "./src/components/v2/**/*.{ts,tsx}"],
+  content: [
+    "./src/components/ui/**/*.{ts,tsx}", "./src/components/v2/**/*.{ts,tsx}",
+    "./src/components/CashflowChart.tsx", "./src/components/InvoiceModule.tsx",
+    "./src/app/**/error.tsx", "./src/app/**/{journal,parties,ledger,products,cash}/page.tsx",
+  ],
   corePlugins: { preflight: false },
   theme: {
     extend: {

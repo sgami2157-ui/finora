@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, getCashAccounts, getBalances, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
@@ -78,42 +79,52 @@ export default async function ProductsPage() {
             {products.length === 0 ? (
               <Empty icon="box" title="Belum ada produk" desc="Tambahkan produk pertama Anda di panel kiri, lalu isi stoknya." />
             ) : (
-              <div className="table-wrap"><table>
-                <thead><tr>
-                  <th>Produk</th><th className="num"><Term tip="Jumlah barang yang tersedia. Atur Stok minimum lewat tombol Ubah; Anda diberi tanda saat stok menipis.">Stok</Term></th>
-                  <th className="num"><Term tip="Rata-rata harga beli per barang. Dipakai menghitung modal saat barang terjual.">Modal/unit</Term></th>
-                  <th className="num">Harga jual</th><th className="num"><Term tip="Keuntungan per barang dibanding harga jualnya. Contoh: modal 10.000, jual 15.000 → margin 33%.">Margin</Term></th><th />
-                </tr></thead>
-                <tbody>{products.map((p) => {
+              <RichTable
+                columns={[
+                  { id: "name", header: "Produk", sortable: true },
+                  { id: "stock", header: <Term tip="Jumlah barang yang tersedia. Atur Stok minimum lewat tombol Ubah; Anda diberi tanda saat stok menipis.">Stok</Term>, align: "right", sortable: true },
+                  { id: "unit", header: <Term tip="Rata-rata harga beli per barang. Dipakai menghitung modal saat barang terjual.">Modal/unit</Term>, align: "right", sortable: true },
+                  { id: "price", header: "Harga jual", align: "right", sortable: true },
+                  { id: "margin", header: <Term tip="Keuntungan per barang dibanding harga jualnya. Contoh: modal 10.000, jual 15.000 → margin 33%.">Margin</Term>, align: "right", sortable: true },
+                  { id: "act", header: <span className="sr-only">Aksi</span> },
+                ]}
+                rows={products.map((p) => {
                   const unit = p.stock_qty > 0 ? p.stock_value / p.stock_qty : 0;
                   const margin = p.sell_price > 0 && unit > 0 ? Math.round(((p.sell_price - unit) / p.sell_price) * 100) : null;
-                  return (
-                    <tr key={p.id}>
-                      <td><strong>{p.name}</strong>{p.sku && <small className="sub">{p.sku}</small>}</td>
-                      <td className="num">{p.stock_qty <= 0 ? <Badge tone="neg">Habis</Badge> : <>{qtyFmt(p.stock_qty)}{p.min_stock > 0 && p.stock_qty <= p.min_stock && <> <Badge tone="warn">Menipis</Badge></>}</>}{p.min_stock > 0 && <small className="sub">Min. {qtyFmt(p.min_stock)}</small>}</td>
-                      <td className="num">{unit > 0 ? idr(toCents(unit)) : "–"}</td>
-                      <td className="num">{idr(toCents(p.sell_price))}</td>
-                      <td className="num">{margin == null ? "–" : <Badge tone={margin >= 20 ? "pos" : margin >= 0 ? "warn" : "neg"}>{margin}%</Badge>}</td>
-                      <td><ProductRowActions id={p.id} name={p.name} price={p.sell_price} minStock={p.min_stock} /></td>
-                    </tr>
-                  );
-                })}</tbody>
-              </table></div>
+                  return {
+                    id: p.id,
+                    cells: {
+                      name: <div className="grid gap-0.5"><strong>{p.name}</strong>{p.sku && <small className="sub">{p.sku}</small>}</div>,
+                      stock: <div className="grid justify-items-end gap-0.5"><span>{p.stock_qty <= 0 ? <Badge tone="neg">Habis</Badge> : <>{qtyFmt(p.stock_qty)}{p.min_stock > 0 && p.stock_qty <= p.min_stock && <> <Badge tone="warn">Menipis</Badge></>}</>}</span>{p.min_stock > 0 && <small className="sub">Min. {qtyFmt(p.min_stock)}</small>}</div>,
+                      unit: unit > 0 ? idr(toCents(unit)) : "–", price: idr(toCents(p.sell_price)),
+                      margin: margin == null ? "–" : <Badge tone={margin >= 20 ? "pos" : margin >= 0 ? "warn" : "neg"}>{margin}%</Badge>,
+                      act: <ProductRowActions id={p.id} name={p.name} price={p.sell_price} minStock={p.min_stock} />,
+                    },
+                    sort: { name: p.name, stock: p.stock_qty, unit, price: p.sell_price, margin: margin ?? -1000 },
+                  };
+                })}
+              />
             )}
           </Panel>
           <Panel title="Pergerakan stok terbaru">
             {moves.length === 0 ? <p className="muted sm">Belum ada pergerakan stok.</p> : (
-              <div className="table-wrap"><table>
-                <thead><tr><th>Tanggal</th><th>Produk</th><th>Jenis</th><th className="num">Jumlah</th><th className="num">Nilai</th></tr></thead>
-                <tbody>{moves.map((m) => {
+              <RichTable
+                columns={[
+                  { id: "date", header: "Tanggal", sortable: true }, { id: "product", header: "Produk" }, { id: "kind", header: "Jenis" },
+                  { id: "qty", header: "Jumlah", align: "right" }, { id: "value", header: "Nilai", align: "right" },
+                ]}
+                rows={moves.map((m) => {
                   const t = MOV[m.movement] ?? { label: m.movement, tone: "warn" as const };
-                  const q = Number(m.qty);
-                  return (
-                    <tr key={m.id}><td>{fmtDate(m.moved_on)}</td><td>{m.product_id ? nameOf.get(m.product_id) ?? "(disembunyikan)" : "–"}</td>
-                      <td><Badge tone={t.tone}>{t.label}</Badge></td><td className="num">{qtyFmt(q)}</td><td className="num">{idr(toCents(Number(m.total_cost)))}</td></tr>
-                  );
-                })}</tbody>
-              </table></div>
+                  return {
+                    id: m.id,
+                    cells: {
+                      date: <span className="whitespace-nowrap">{fmtDate(m.moved_on)}</span>, product: m.product_id ? nameOf.get(m.product_id) ?? "(disembunyikan)" : "–",
+                      kind: <Badge tone={t.tone}>{t.label}</Badge>, qty: qtyFmt(Number(m.qty)), value: idr(toCents(Number(m.total_cost))),
+                    },
+                    sort: { date: m.moved_on },
+                  };
+                })}
+              />
             )}
           </Panel>
         </div>

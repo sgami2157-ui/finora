@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, idr, monthRange } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
@@ -67,22 +68,22 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
               {lines.length === 0 ? (
                 <Empty icon="inbox" title="Tidak ada transaksi pada periode ini" desc="Saldo awal tetap ditampilkan di atas." />
               ) : (
-                <div className="table-wrap"><table>
-                  <thead><tr><th>Tanggal</th><th>Referensi</th><th>Keterangan</th><th className="num">Debit</th><th className="num">Kredit</th><th className="num">Saldo</th></tr></thead>
-                  <tbody>
-                    <tr className="sub"><td colSpan={5}><i>Saldo awal</i></td><td className="num">{idr(opening)}</td></tr>
-                    {lines.map((r) => (
-                      <tr key={String(r.ord)}>
-                        <td>{fmtDate(r.entry_date)}</td>
-                        <td><a className="mono link" href="/journal">{r.number}</a></td>
-                        <td>{r.description}{r.memo && <small className="sub">{r.memo}</small>}</td>
-                        <td className="num">{r.d ? idr(r.d) : ""}</td>
-                        <td className="num">{r.c ? idr(r.c) : ""}</td>
-                        <td className="num">{idr(r.bal)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table></div>
+                <RichTable
+                  pageSize={25}
+                  lead={{ label: "Saldo awal", value: idr(opening) }}
+                  columns={[
+                    { id: "date", header: "Tanggal" }, { id: "ref", header: "Referensi" }, { id: "desc", header: "Keterangan" },
+                    { id: "d", header: "Debit", align: "right" }, { id: "c", header: "Kredit", align: "right" }, { id: "bal", header: "Saldo", align: "right" },
+                  ]}
+                  rows={lines.map((r) => ({
+                    id: String(r.ord),
+                    cells: {
+                      date: <span className="whitespace-nowrap">{fmtDate(r.entry_date)}</span>, ref: <a className="mono link" href="/journal">{r.number}</a>,
+                      desc: <div className="grid gap-0.5"><span>{r.description}</span>{r.memo && <small className="sub">{r.memo}</small>}</div>,
+                      d: r.d ? idr(r.d) : "", c: r.c ? idr(r.c) : "", bal: idr(r.bal),
+                    },
+                  }))}
+                />
               )}
             </Panel>
           </>

@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
@@ -27,22 +28,23 @@ export default async function JournalPage() {
         {(entries ?? []).length === 0 ? (
           <Empty icon="book" title="Belum ada jurnal" desc="Jurnal muncul di sini setelah Anda memposting jurnal manual atau mencatat transaksi di modul lain." />
         ) : (
-          <div className="table-wrap"><table>
-            <thead><tr><th>Nomor</th><th>Tanggal</th><th>Keterangan</th><th>Status</th><th className="num">Total</th><th /></tr></thead>
-            <tbody>
-              {(entries ?? []).map((e) => {
-                const total = (e.journal_lines ?? []).reduce((s: number, l: { debit: number | string }) => s + toCents(Number(l.debit)), 0);
-                return (
-                  <tr key={e.id}>
-                    <td><span className="mono">{e.number}</span></td><td>{fmtDate(e.entry_date)}</td><td>{e.description}</td>
-                    <td><Badge tone={tone(e.status)}>{label(e.status)}</Badge></td>
-                    <td className="num">{idr(total)}</td>
-                    <td>{e.status === "posted" && <ReverseButton id={e.id} />}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table></div>
+          <RichTable
+            columns={[
+              { id: "number", header: "Nomor", sortable: true }, { id: "date", header: "Tanggal", sortable: true }, { id: "desc", header: "Keterangan" },
+              { id: "status", header: "Status" }, { id: "total", header: "Total", align: "right", sortable: true }, { id: "act", header: <span className="sr-only">Aksi</span> },
+            ]}
+            rows={(entries ?? []).map((e) => {
+              const total = (e.journal_lines ?? []).reduce((s: number, l: { debit: number | string }) => s + toCents(Number(l.debit)), 0);
+              return {
+                id: e.id,
+                cells: {
+                  number: <span className="mono">{e.number}</span>, date: <span className="whitespace-nowrap">{fmtDate(e.entry_date)}</span>, desc: e.description,
+                  status: <Badge tone={tone(e.status)}>{label(e.status)}</Badge>, total: idr(total), act: e.status === "posted" ? <ReverseButton id={e.id} /> : null,
+                },
+                sort: { number: e.number, date: e.entry_date, total },
+              };
+            })}
+          />
         )}
       </Panel>
     </>

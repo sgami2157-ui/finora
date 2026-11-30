@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, getCashAccounts, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
@@ -81,17 +82,19 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
             {moves.length === 0 ? (
               <Empty icon="transfer" title="Belum ada mutasi" desc="Penerimaan, pembayaran, dan transfer akan tercatat di sini." />
             ) : (
-              <div className="table-wrap"><table>
-                <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Rekening</th><th className="num">Jumlah</th></tr></thead>
-                <tbody>{moves.slice(0, 15).map((m, i) => (
-                  <tr key={m.entry.id + i}>
-                    <td>{fmtDate(m.entry.entry_date)}</td>
-                    <td>{m.entry.description ?? m.entry.number}</td>
-                    <td>{m.account}</td>
-                    <td className="num"><Badge tone={m.delta >= 0 ? "pos" : "neg"}>{m.delta >= 0 ? "+" : "−"} {idr(Math.abs(m.delta))}</Badge></td>
-                  </tr>))}
-                </tbody>
-              </table></div>
+              <RichTable
+                pageSize={15}
+                columns={[
+                  { id: "date", header: "Tanggal" }, { id: "desc", header: "Keterangan" }, { id: "acc", header: "Rekening" }, { id: "amt", header: "Jumlah", align: "right" },
+                ]}
+                rows={moves.slice(0, 15).map((m, i) => ({
+                  id: m.entry.id + i,
+                  cells: {
+                    date: <span className="whitespace-nowrap">{fmtDate(m.entry.entry_date)}</span>, desc: m.entry.description ?? m.entry.number, acc: m.account,
+                    amt: <Badge tone={m.delta >= 0 ? "pos" : "neg"}>{m.delta >= 0 ? "+" : "−"} {idr(Math.abs(m.delta))}</Badge>,
+                  },
+                }))}
+              />
             )}
           </Panel>
         </div>
@@ -100,13 +103,17 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
             <div id="pemilik"><Panel title="Modal & penarikan pemilik" desc="Setor modal ke usaha atau tarik uang ke rekening pribadi">
               <OwnerEquityForm businessId={biz.id} accounts={accounts.map((a) => ({ id: a.id, name: a.name, balance: a.balance }))} defaultKind={jenis === "tarik" ? "drawing" : "capital"} />
               {(eqRows ?? []).length > 0 && (
-                <div className="table-wrap" style={{ marginTop: 12 }}><table>
-                  <thead><tr><th>Tanggal</th><th>Keterangan</th><th className="num">Jumlah</th></tr></thead>
-                  <tbody>{(eqRows ?? []).map((r) => (
-                    <tr key={r.id}><td>{fmtDate(r.entry_date)}</td><td>{r.description}</td>
-                      <td className="num"><Badge tone={r.number.startsWith("MD-") ? "pos" : "neg"}>{r.number.startsWith("MD-") ? "+" : "−"} {idr(eqAmt.get(r.id) ?? 0)}</Badge></td></tr>
-                  ))}</tbody>
-                </table></div>
+                <div className="mt-3"><RichTable
+                  pageSize={10}
+                  columns={[{ id: "date", header: "Tanggal" }, { id: "desc", header: "Keterangan" }, { id: "amt", header: "Jumlah", align: "right" }]}
+                  rows={(eqRows ?? []).map((r) => ({
+                    id: r.id,
+                    cells: {
+                      date: <span className="whitespace-nowrap">{fmtDate(r.entry_date)}</span>, desc: r.description,
+                      amt: <Badge tone={r.number.startsWith("MD-") ? "pos" : "neg"}>{r.number.startsWith("MD-") ? "+" : "−"} {idr(eqAmt.get(r.id) ?? 0)}</Badge>,
+                    },
+                  }))}
+                /></div>
               )}
             </Panel></div>
           )}

@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
@@ -51,20 +52,25 @@ export default async function PartiesPage({ searchParams }: { searchParams: Prom
           {pRes.error ? <Callout tone="warn">Daftar belum dapat dimuat. Coba muat ulang.</Callout> : rows.length === 0 ? (
             <Empty icon="folder" title={q ? "Tidak ditemukan" : `Belum ada ${lbl.toLowerCase()}`} desc={q ? "Coba kata kunci lain." : `Tambah lewat formulir, atau otomatis saat Anda mencatat ${isCus ? "penjualan" : "pembelian"} dengan nama baru.`} />
           ) : (
-            <div className="table-wrap"><table>
-              <thead><tr><th>Nama</th><th>Kontak</th><th className="num">{isCus ? "Piutang" : "Utang"}</th><th></th></tr></thead>
-              <tbody>{rows.map((p) => {
+            <RichTable
+              columns={[
+                { id: "name", header: "Nama", sortable: true }, { id: "contact", header: "Kontak" },
+                { id: "owed", header: isCus ? "Piutang" : "Utang", align: "right", sortable: true }, { id: "act", header: <span className="sr-only">Aksi</span> },
+              ]}
+              rows={rows.map((p) => {
                 const o = owed.get(p.id);
-                return (
-                  <tr key={p.id}>
-                    <td><strong>{p.name}</strong>{p.address && <small className="sub">{p.address}</small>}{o && <small className="sub">{o.n} transaksi</small>}</td>
-                    <td>{p.phone ?? "–"}{p.email && <small className="sub">{p.email}</small>}</td>
-                    <td className="num">{o && o.left > 0 ? <Badge tone="warn">{idr(o.left)}</Badge> : <span className="muted">Lunas</span>}</td>
-                    <td><PartyRowActions id={p.id} table={table} name={p.name} phone={p.phone} email={p.email} address={p.address} /></td>
-                  </tr>
-                );
-              })}</tbody>
-            </table></div>
+                return {
+                  id: p.id,
+                  cells: {
+                    name: <div className="grid gap-0.5"><strong>{p.name}</strong>{p.address && <small className="sub">{p.address}</small>}{o && <small className="sub">{o.n} transaksi</small>}</div>,
+                    contact: <div className="grid gap-0.5"><span>{p.phone ?? "–"}</span>{p.email && <small className="sub">{p.email}</small>}</div>,
+                    owed: o && o.left > 0 ? <Badge tone="warn">{idr(o.left)}</Badge> : <span className="muted">Lunas</span>,
+                    act: <PartyRowActions id={p.id} table={table} name={p.name} phone={p.phone} email={p.email} address={p.address} />,
+                  },
+                  sort: { name: p.name, owed: o?.left ?? 0 },
+                };
+              })}
+            />
           )}
         </Panel>
       </div>

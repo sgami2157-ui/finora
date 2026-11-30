@@ -1,9 +1,20 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.0.0";
+export const APP_VERSION = "3.1.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.1.0", date: "2026-11-30", title: "Desain baru tahap 2: tabel dan tema terang",
+    groups: [
+      { label: "Perbaikan", items: ["Tema terang kini benar-benar aktif dan tombol tema berfungsi di semua halaman (pada 3.0.0 tampilan tertahan gelap)."] },
+      { label: "Tampilan", items: [
+        "Tabel Penjualan, Pembelian, Biaya, Jurnal, Pelanggan & Pemasok, Produk, pergerakan stok, Buku Besar, dan mutasi Kas memakai TanStack Table: urut per kolom dan halaman.",
+        "Kartu, panel, lencana, tombol, tabel, dan menu samping diselaraskan: datar, bayangan minimal, warna dari token terang/gelap.",
+        "Warna lencana (Lunas, Menipis, Habis, dan lainnya) memakai kontras aman di kedua tema.",
+      ] },
+    ],
+  },
   {
     version: "3.0.0", date: "2026-11-30", title: "Desain baru: navy, terang dulu (tahap 1)",
     groups: [

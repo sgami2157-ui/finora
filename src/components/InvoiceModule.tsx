@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, getCashAccounts, idr, monthRange } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
@@ -102,27 +103,26 @@ export default async function InvoiceModule({ kind }: { kind: Kind }) {
           {invoices.length === 0 ? (
             <Empty icon={cfg.icon} title="Belum ada data" desc={cfg.empty} />
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>Nomor</th><th>Tanggal</th><th>{cfg.party}</th><th className="num">Total</th><th>Status</th></tr></thead>
-                <tbody>
-                  {invoices.map((i) => {
-                    const total = toCents(Number(i.total)), paid = toCents(Number(i.paid));
-                    const st = payState(total, paid, i.due_date, today);
-                    const pid = i.customer_id ?? i.supplier_id;
-                    return (
-                      <tr key={i.id}>
-                        <td><a href={`/invoices/${i.id}`} className="mono link">{i.number}</a>{i.notes && <small className="sub">{i.notes}</small>}</td>
-                        <td>{fmtDate(i.issue_date)}</td>
-                        <td>{pid ? nameOf.get(pid) ?? "–" : "–"}</td>
-                        <td className="num">{idr(total)}</td>
-                        <td><Badge tone={st.tone}>{st.label}</Badge></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <RichTable
+              columns={[
+                { id: "number", header: "Nomor", sortable: true }, { id: "date", header: "Tanggal", sortable: true }, { id: "party", header: cfg.party, sortable: true },
+                { id: "total", header: "Total", align: "right", sortable: true }, { id: "status", header: "Status" },
+              ]}
+              rows={invoices.map((i) => {
+                const total = toCents(Number(i.total)), paid = toCents(Number(i.paid));
+                const st = payState(total, paid, i.due_date, today);
+                const pid = i.customer_id ?? i.supplier_id;
+                const party = pid ? nameOf.get(pid) ?? "–" : "–";
+                return {
+                  id: i.id,
+                  cells: {
+                    number: <div className="grid gap-0.5"><a href={`/invoices/${i.id}`} className="mono link">{i.number}</a>{i.notes && <small className="sub">{i.notes}</small>}</div>,
+                    date: <span className="whitespace-nowrap">{fmtDate(i.issue_date)}</span>, party, total: idr(total), status: <Badge tone={st.tone}>{st.label}</Badge>,
+                  },
+                  sort: { number: i.number, date: i.issue_date, party, total },
+                };
+              })}
+            />
           )}
         </Panel>
       </div>
