@@ -1,7 +1,8 @@
 "use client";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, ReferenceLine } from "recharts";
 import { compactIDR, fmtDate } from "@/lib/format";
-import { idr, type Gran, type PeriodPoint } from "@/lib/data";
+import { formatIDR as idr } from "@/lib/accounting/money";
+import type { Gran, PeriodPoint } from "@/lib/data";
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 function lab(p: string, g: Gran) {
