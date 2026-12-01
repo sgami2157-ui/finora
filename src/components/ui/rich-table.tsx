@@ -13,8 +13,10 @@ export type RichRow = { id: string; cells: Record<string, React.ReactNode>; sort
  * Tabel TanStack untuk halaman server: sel boleh berupa elemen React (tautan, lencana, tombol aksi).
  * Pengurutan memakai nilai `sort` per kolom. `lead` = baris pembuka (mis. "Saldo awal" pada buku besar).
  */
-export function RichTable({ columns, rows, pageSize = 15, lead }: {
+export function RichTable({ columns, rows, pageSize = 15, lead, foot }: {
   columns: RichCol[]; rows: RichRow[]; pageSize?: number; lead?: { label: React.ReactNode; value: React.ReactNode };
+  /** Baris total yang selalu tampil di bawah, di luar pembagian halaman. */
+  foot?: Record<string, React.ReactNode>;
 }) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const defs = React.useMemo<ColumnDef<RichRow>[]>(() => columns.map((c) => ({
@@ -67,6 +69,13 @@ export function RichTable({ columns, rows, pageSize = 15, lead }: {
             <TableRow key={r.id}>{r.getVisibleCells().map((c) => <TableCell key={c.id} className={cls(c.column)}>{flexRender(c.column.columnDef.cell, c.getContext())}</TableCell>)}</TableRow>
           ))}
         </TableBody>
+        {foot && (
+          <tfoot>
+            <tr className="border-t-2 border-line font-semibold">
+              {columns.map((c) => <TableCell key={c.id} className={cn(c.align === "right" && "text-right tabular-nums", c.className)}>{foot[c.id]}</TableCell>)}
+            </tr>
+          </tfoot>
+        )}
       </Table>
       {pages > 1 && (
         <div className="flex items-center justify-between gap-3 text-sm text-subtle">

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/friendly";
 import { DOC_CATEGORIES } from "@/lib/doc-categories";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const ALLOWED = ["application/pdf", "image/jpeg", "image/png", "image/webp", "text/csv", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"];
 const MAX = 10 * 1024 * 1024;
@@ -78,8 +79,9 @@ export function DocRowActions({ id, path, name, driveConnected = false, onDrive 
     if (!res.ok) return setError(j.error ?? "Gagal menyimpan ke Drive");
     router.refresh();
   }
+  const [ask, dialog] = useConfirm();
   async function remove() {
-    if (!confirm(`Hapus dokumen “${name}”?`)) return;
+    if (!(await ask({ title: `Hapus dokumen “${name}”?`, description: "Dokumen disembunyikan dan file di penyimpanan dihapus.", confirmLabel: "Hapus", destructive: true }))) return;
     setBusy(true); setError(null);
     const sb = supabaseBrowser();
     const { error: err } = await sb.from("attachments").update({ deleted_at: new Date().toISOString() }).eq("id", id);
@@ -93,6 +95,7 @@ export function DocRowActions({ id, path, name, driveConnected = false, onDrive 
       {onDrive ? <span className="badge pos">Di Drive</span> : driveConnected && path && <button type="button" className="ghost sm" onClick={toDrive} aria-busy={busy} disabled={busy}>Simpan ke Drive</button>}
       <button type="button" className="ghost sm" onClick={remove} aria-busy={busy} disabled={busy}>Hapus</button>
       {error && <small className="neg">{error}</small>}
+      {dialog}
     </div>
   );
 }

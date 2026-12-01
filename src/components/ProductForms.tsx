@@ -6,6 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { friendlyError } from "@/lib/friendly";
 import { todayJakarta } from "@/lib/format";
 import { MoneyInput } from "./MoneyInput";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Cash = { id: string; name: string; kind: string };
 type Prod = { id: string; name: string; sku: string | null; sell_price: number; stock_qty: number; stock_value: number };
@@ -169,8 +170,9 @@ export function ProductRowActions({ id, name, price, minStock }: { id: string; n
     if (err) return setError(friendlyError(err.message));
     setEdit(false); router.refresh();
   }
+  const [ask, dialog] = useConfirm();
   async function archive() {
-    if (!confirm(`Sembunyikan “${name}” dari daftar? Riwayat transaksinya tetap tersimpan.`)) return;
+    if (!(await ask({ title: `Sembunyikan “${name}”?`, description: "Dihapus dari daftar, riwayat transaksinya tetap tersimpan.", confirmLabel: "Sembunyikan", destructive: true }))) return;
     setBusy(true);
     const { error: err } = await supabaseBrowser().from("products").update({ deleted_at: new Date().toISOString() }).eq("id", id);
     setBusy(false);
@@ -193,6 +195,7 @@ export function ProductRowActions({ id, name, price, minStock }: { id: string; n
       <button type="button" className="ghost sm" onClick={() => setEdit(true)}>Ubah</button>
       <button type="button" className="ghost sm" onClick={archive} aria-busy={busy} disabled={busy}>Sembunyikan</button>
       {error && <small className="neg">{error}</small>}
+      {dialog}
     </div>
   );
 }

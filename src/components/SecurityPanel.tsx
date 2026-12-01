@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { IDLE_DEFAULT, IDLE_KEY } from "./IdleGuard";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 /** Keamanan akun: 2FA TOTP (opsional) dan keluar dari semua perangkat. Semua status berasal dari Supabase Auth. */
 export default function SecurityPanel() {
@@ -45,8 +46,9 @@ export default function SecurityPanel() {
     load(); router.refresh();
   }
 
+  const [ask, dialog] = useConfirm();
   async function disable() {
-    if (!factor || !confirmWindow("Matikan verifikasi dua langkah?")) return;
+    if (!factor || !(await ask({ title: "Matikan verifikasi dua langkah?", description: "Akun Anda tidak lagi meminta kode saat masuk.", confirmLabel: "Matikan 2FA", destructive: true }))) return;
     setBusy(true); setMsg(null);
     const { error } = await supabaseBrowser().auth.mfa.unenroll({ factorId: factor.id });
     setBusy(false);
@@ -55,7 +57,7 @@ export default function SecurityPanel() {
   }
 
   async function signOutAll() {
-    if (!confirmWindow("Keluar dari semua perangkat, termasuk perangkat ini?")) return;
+    if (!(await ask({ title: "Keluar dari semua perangkat?", description: "Termasuk perangkat ini. Anda perlu masuk lagi.", confirmLabel: "Keluar semua", destructive: true }))) return;
     setBusy(true);
     await supabaseBrowser().auth.signOut({ scope: "global" });
     location.href = "/login";
@@ -83,7 +85,7 @@ export default function SecurityPanel() {
           <button className="primary" disabled={busy}>Verifikasi &amp; aktifkan</button>
         </form>
       )}
-      <hr style={{ border: 0, borderTop: "1px solid var(--w10, rgba(255,255,255,.1))", margin: "12px 0" }} />
+      <hr style={{ border: 0, borderTop: "1px solid var(--border)", margin: "12px 0" }} />
       <label className="muted sm">Keluar otomatis saat tidak aktif (perangkat ini)
         <select value={idle} onChange={(e) => saveIdle(Number(e.target.value))}>
           <option value={15}>15 menit</option><option value={30}>30 menit</option><option value={60}>60 menit</option><option value={0}>Nonaktif</option>
@@ -91,7 +93,7 @@ export default function SecurityPanel() {
       </label>
       <p className="muted sm">Curiga akun dipakai orang lain, atau perangkat hilang? Akhiri semua sesi login.</p>
       <button className="ghost" disabled={busy} onClick={signOutAll}>Keluar dari semua perangkat</button>
+      {dialog}
     </div>
   );
 }
-function confirmWindow(t: string) { return typeof window !== "undefined" && window.confirm(t); }

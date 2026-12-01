@@ -1,3 +1,4 @@
+import { RichTable } from "@/components/ui/rich-table";
 import { Fragment } from "react";
 import { getBusiness, getBalances, idr, sumBy, monthRange } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
@@ -95,16 +96,15 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </Panel>
       <Panel title="Neraca Saldo (untuk akuntan)" desc={`Per ${fmtDate(to)}`} className="mt">
         {tbRows.length === 0 ? <Empty icon="scale" title="Belum ada saldo" desc="Neraca saldo terisi setelah ada transaksi tercatat." /> : (
-          <div className="table-wrap"><table>
-            <thead><tr><th>Akun</th><th className="num">Debit</th><th className="num">Kredit</th></tr></thead>
-            <tbody>
-              {tbRows.map((r) => {
-                const isD = debitNormal(r.type) === r.cents >= 0;
-                return <tr key={r.account_id}><td><span className="mono">{r.code}</span> {r.name}</td><td className="num">{isD ? idr(Math.abs(r.cents)) : ""}</td><td className="num">{!isD ? idr(Math.abs(r.cents)) : ""}</td></tr>;
-              })}
-              <tr><td><b>Total</b></td><td className="num"><b>{idr(tbD)}</b></td><td className="num"><b>{idr(tbC)}</b></td></tr>
-            </tbody>
-          </table></div>
+          <RichTable
+            pageSize={50}
+            columns={[{ id: "acc", header: "Akun", sortable: true }, { id: "d", header: "Debit", align: "right" }, { id: "c", header: "Kredit", align: "right" }]}
+            rows={tbRows.map((r) => {
+              const isD = debitNormal(r.type) === r.cents >= 0;
+              return { id: r.account_id, cells: { acc: <><span className="mono">{r.code}</span> {r.name}</>, d: isD ? idr(Math.abs(r.cents)) : "", c: !isD ? idr(Math.abs(r.cents)) : "" }, sort: { acc: r.code } };
+            })}
+            foot={{ acc: "Total", d: idr(tbD), c: idr(tbC) }}
+          />
         )}
       </Panel>
       <p className="note-foot">Belum tersedia: buku besar per akun, ekspor Excel, dan simpan ke Google Drive. Untuk PDF, gunakan Cetak lalu pilih “Simpan sebagai PDF”.</p>

@@ -11,7 +11,7 @@ export default {
   content: [
     "./src/components/ui/**/*.{ts,tsx}", "./src/components/v2/**/*.{ts,tsx}",
     "./src/components/CashflowChart.tsx", "./src/components/InvoiceModule.tsx",
-    "./src/app/**/error.tsx", "./src/app/**/{journal,parties,ledger,products,cash}/page.tsx",
+    "./src/app/**/error.tsx", "./src/app/**/{journal,parties,ledger,products,cash,reports}/page.tsx",
   ],
   corePlugins: { preflight: false },
   theme: {

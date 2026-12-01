@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.2.0 — 2026-12-01
+Dialog konfirmasi shadcn menggantikan confirm() browser; Neraca Saldo TanStack; toast hasil tindakan.
+
 ## 3.1.0 — 2026-11-30
 Perbaikan tema terang (hilang pada 3.0.0); tabel TanStack di sembilan daftar; penyelarasan kartu, lencana, tombol, tabel, menu.
 

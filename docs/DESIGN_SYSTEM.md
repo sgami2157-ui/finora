@@ -17,12 +17,14 @@ Kegunaan di atas dekorasi. Datar, bayangan minimal, tanpa glassmorphism, gradien
 - Grafik: Recharts (`CashflowChart`), warna dari token.
 - Status halaman: `app/(app)/loading.tsx` (skeleton), `error.tsx` (coba lagi), `template.tsx` (transisi).
 
-## Tailwind: aturan migrasi
-Preflight (reset gaya) DIMATIKAN dan `content` hanya memindai berkas yang sudah memakai kelas Tailwind. Alasan: pemindai membuat utilitas dari kata apa pun di berkas (mis. `filter`, `table`, `grid`) dan dapat bentrok dengan kelas CSS lama.
-Untuk memigrasi sebuah halaman: (1) tulis ulang dengan komponen `ui/*`, (2) tambahkan berkasnya ke `content` di `tailwind.config.mjs`, (3) hapus aturan CSS lama yang tidak terpakai. Setelah semua halaman pindah: aktifkan preflight dan hapus CSS lama.
+## Tailwind: mode utilitas saja (keputusan tetap)
+Tailwind dipakai tanpa preflight (`corePlugins: { preflight: false }`). CSS dasar FINORA di `globals.css` adalah lapisan dasar; setiap komponen `ui/*` menetralkan sendiri gaya elemen global yang tidak diinginkan (`border-0 p-0 bg-transparent` pada tombol). Alasan: preflight mengubah heading, daftar, paragraf, dan SVG inline di seluruh halaman, dan itu tidak dapat diuji tanpa regresi visual penuh.
+`content` hanya memindai berkas yang memakai kelas Tailwind (pemindai membuat utilitas dari kata apa pun, mis. `filter`, `table`, `grid`, sehingga dapat bentrok dengan kelas CSS lama).
+Untuk memakai kelas Tailwind di berkas baru: tambahkan berkasnya ke `content` di `tailwind.config.mjs`.
 
-## Yang belum dimigrasi
-Halaman Laporan, Analisis, formulir (InvoiceForm, JournalForm, dll.), Dashboard, Landing, dan Auth masih memakai kelas CSS lama (sudah mengikuti token terang/gelap).
+## Status migrasi
+Memakai komponen shadcn/TanStack: Transaksi, Penjualan, Pembelian, Biaya, Jurnal, Pelanggan & Pemasok, Produk, Buku Besar, Kas, Neraca Saldo (laporan), semua dialog konfirmasi (`useConfirm`), grafik arus kas (Recharts), layar loading/error.
+Memakai kelas CSS lama yang sudah mengikuti token: Dashboard, Landing, Auth, formulir, tabel ringkas Laporan/Analisis, kartu dan panel (`ui.tsx`).
 
 ## Pemeriksaan sebelum rilis
 `npm test`; `tsc --noEmit`; build Vercel; periksa kedua tema dan lebar 390px.

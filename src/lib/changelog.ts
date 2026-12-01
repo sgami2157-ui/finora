@@ -1,9 +1,19 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.1.1";
+export const APP_VERSION = "3.2.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.2.0", date: "2026-12-01", title: "Dialog konfirmasi dan Neraca Saldo",
+    groups: [
+      { label: "Tampilan", items: [
+        "Konfirmasi tindakan sensitif (balik jurnal, sembunyikan pelanggan/produk, hapus dokumen, putuskan Drive, matikan 2FA, keluar dari semua perangkat) memakai dialog yang bisa diakses keyboard, bukan jendela bawaan browser.",
+        "Neraca Saldo memakai TanStack Table dengan baris Total yang selalu terlihat dan urut per kode akun.",
+        "Pesan hasil balik jurnal dan putus Drive tampil sebagai toast.",
+      ] },
+    ],
+  },
   {
     version: "3.1.1", date: "2026-11-30", title: "Dokumentasi sistem desain",
     groups: [{ label: "Pengembangan", items: ["Dokumen sistem desain: token, komponen, dan aturan migrasi Tailwind (docs/DESIGN_SYSTEM.md)."] }],
