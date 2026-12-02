@@ -16,3 +16,5 @@ Tes aplikasi (logika murni): `npm test`.
 - `period_closing.sql` — kunci bulan, tutup tahun, laporan & neraca tetap benar, buka kembali membalik penutupan, riwayat tidak bisa diubah.
 
 - `fnb_recipes.sql` — mode usaha dan RPC `save_recipe` (atomik, validasi, tidak mengubah jurnal). Rollback-only; membuat produk uji di dalam transaksi.
+
+- `bank_reconciliation.sql` — rekonsiliasi bank: impor, cocok otomatis (hanya pasangan tunggal), jurnal dari mutasi, residual = 0, selisih tanpa catatan ditolak, penjaga tulis langsung, baris terkunci, riwayat tak berubah. Rollback-only. Catatan: bendera `finora.bank_write` bertahan sepanjang transaksi, jadi tes mematikannya sebelum menguji tulis langsung.

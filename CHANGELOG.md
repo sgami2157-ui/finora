@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.4.0 — 2026-12-02
+Rekonsiliasi Bank: impor CSV, cocok otomatis/manual, jurnal dari mutasi, selisih dari buku besar, riwayat terkunci. Migrasi `0018_bank_reconciliation.sql`.
+
 ## 3.3.0 — 2026-12-02
 Tabel menjadi kartu di HP; hover hanya untuk perangkat hover.
 

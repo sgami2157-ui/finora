@@ -1,6 +1,6 @@
 {
   "name": "finora",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types tests/accounting.test.ts tests/csv.test.ts tests/fnb.test.ts tests/appsync.test.ts"
+    "test": "node --test --experimental-strip-types tests/accounting.test.ts tests/csv.test.ts tests/fnb.test.ts tests/appsync.test.ts tests/bankcsv.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.4",

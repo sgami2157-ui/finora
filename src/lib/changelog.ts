@@ -1,9 +1,22 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.3.0";
+export const APP_VERSION = "3.4.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.4.0", date: "2026-12-02", title: "Rekonsiliasi Bank",
+    groups: [
+      { label: "Fitur baru", items: [
+        "Menu Rekonsiliasi Bank: impor CSV rekening koran (format Indonesia/internasional, kolom Debit-Kredit atau Jumlah), cocokkan otomatis hanya bila pasangannya tunggal, cocokkan manual, atau buat jurnal dari mutasi (biaya admin, bunga).",
+        "Selisih dihitung langsung dari buku besar: saldo bank dibandingkan saldo buku, ditambah mutasi yang belum di buku dan dikurangi transaksi buku yang belum di bank.",
+        "Rekonsiliasi yang diselesaikan mengunci mutasi yang sudah cocok dan tidak dapat diubah. Selisih yang tersisa wajib diberi catatan.",
+      ] },
+      { label: "Keamanan data", items: [
+        "Tabel mutasi dan riwayat hanya bisa diubah lewat fungsi database (bukan langsung dari browser); peran pemilik, admin, atau akuntan.",
+      ] },
+    ],
+  },
   {
     version: "3.3.0", date: "2026-12-02", title: "Tabel nyaman di HP",
     groups: [

@@ -8,6 +8,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
     { label: "Transaksi", icon: "transfer", href: "/transactions" },
     { label: "Jurnal Akuntansi", icon: "book", href: "/journal", sub: "Catatan akuntansi lengkap" },
     { label: "Kas & Bank", icon: "bank", href: "/cash" },
+    { label: "Rekonsiliasi Bank", icon: "clipcheck", href: "/bank-reconciliation", sub: "Cocokkan dengan rekening koran" },
     { label: "Buku Besar", icon: "book", href: "/ledger", sub: "Rincian per akun" },
     { label: "Tutup Buku", icon: "lock", href: "/closing", sub: "Kunci bulan dan tahun" },
   ] },

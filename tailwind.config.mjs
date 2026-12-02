@@ -10,8 +10,8 @@ export default {
   darkMode: ["selector", '[data-theme="dark"]'],
   content: [
     "./src/components/ui/**/*.{ts,tsx}", "./src/components/v2/**/*.{ts,tsx}",
-    "./src/components/CashflowChart.tsx", "./src/components/InvoiceModule.tsx",
-    "./src/app/**/error.tsx", "./src/app/**/{journal,parties,ledger,products,cash,reports}/page.tsx",
+    "./src/components/CashflowChart.tsx", "./src/components/BankRecon.tsx", "./src/components/InvoiceModule.tsx",
+    "./src/app/**/error.tsx", "./src/app/**/{journal,parties,ledger,products,cash,reports,bank-reconciliation}/page.tsx",
   ],
   corePlugins: { preflight: false },
   theme: {
