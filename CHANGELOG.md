@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.3.0 — 2026-12-02
+Tabel menjadi kartu di HP; hover hanya untuk perangkat hover.
+
 ## 3.2.0 — 2026-12-01
 Dialog konfirmasi shadcn menggantikan confirm() browser; Neraca Saldo TanStack; toast hasil tindakan.
 

@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
-import type { ColumnDef } from "@tanstack/react-table";
-import { DataTable } from "@/components/ui/data-table";
+import { RichTable, type RichCol } from "@/components/ui/rich-table";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 
 export type TxRow = {
@@ -9,27 +8,32 @@ export type TxRow = {
   ref: string; inv: string; note: string; amount: number; amountLabel: string; sign: "+" | "−" | "";
 };
 
-const columns: ColumnDef<TxRow>[] = [
-  { accessorKey: "date", header: "Tanggal", cell: ({ row }) => <span className="whitespace-nowrap">{row.original.dateLabel}</span> },
-  { accessorKey: "kind", header: "Jenis", cell: ({ row }) => <Badge variant={row.original.variant}>{row.original.kindLabel}</Badge> },
-  {
-    accessorKey: "ref", header: "Referensi",
-    cell: ({ row }) => {
-      const t = row.original;
-      return (
-        <div className="grid gap-0.5">
-          {t.ref !== "–" ? <Link href={`/invoices/${t.inv}`} className="font-mono text-primary hover:underline">{t.ref}</Link> : <span className="font-mono">{t.ref}</span>}
-          {t.note && <small className="max-w-[28ch] truncate text-xs text-subtle">{t.note}</small>}
-        </div>
-      );
-    },
-  },
-  {
-    accessorKey: "amount", header: "Jumlah", meta: { className: "text-right tabular-nums" },
-    cell: ({ row }) => <span className="whitespace-nowrap font-medium">{row.original.sign && `${row.original.sign} `}{row.original.amountLabel}</span>,
-  },
+const columns: RichCol[] = [
+  { id: "date", header: "Tanggal", sortable: true },
+  { id: "kind", header: "Jenis" },
+  { id: "ref", header: "Referensi", title: true },
+  { id: "amount", header: "Jumlah", align: "right", sortable: true },
 ];
 
 export default function TransactionsTable({ rows }: { rows: TxRow[] }) {
-  return <DataTable columns={columns} data={rows} pageSize={15} />;
+  return (
+    <RichTable
+      columns={columns}
+      rows={rows.map((t) => ({
+        id: t.key,
+        cells: {
+          date: <span className="whitespace-nowrap">{t.dateLabel}</span>,
+          kind: <Badge variant={t.variant}>{t.kindLabel}</Badge>,
+          ref: (
+            <div className="grid gap-0.5">
+              {t.ref !== "–" ? <Link href={`/invoices/${t.inv}`} className="font-mono text-primary hover:underline">{t.ref}</Link> : <span className="font-mono">{t.ref}</span>}
+              {t.note && <small className="max-w-[28ch] truncate text-xs text-subtle">{t.note}</small>}
+            </div>
+          ),
+          amount: <span className="whitespace-nowrap font-medium">{t.sign && `${t.sign} `}{t.amountLabel}</span>,
+        },
+        sort: { date: t.date, amount: t.amount },
+      }))}
+    />
+  );
 }

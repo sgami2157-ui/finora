@@ -30,7 +30,7 @@ export default async function JournalPage() {
         ) : (
           <RichTable
             columns={[
-              { id: "number", header: "Nomor", sortable: true }, { id: "date", header: "Tanggal", sortable: true }, { id: "desc", header: "Keterangan" },
+              { id: "number", header: "Nomor", sortable: true }, { id: "date", header: "Tanggal", sortable: true }, { id: "desc", header: "Keterangan", title: true },
               { id: "status", header: "Status" }, { id: "total", header: "Total", align: "right", sortable: true }, { id: "act", header: <span className="sr-only">Aksi</span> },
             ]}
             rows={(entries ?? []).map((e) => {

@@ -81,11 +81,11 @@ export default async function ProductsPage() {
             ) : (
               <RichTable
                 columns={[
-                  { id: "name", header: "Produk", sortable: true },
-                  { id: "stock", header: <Term tip="Jumlah barang yang tersedia. Atur Stok minimum lewat tombol Ubah; Anda diberi tanda saat stok menipis.">Stok</Term>, align: "right", sortable: true },
-                  { id: "unit", header: <Term tip="Rata-rata harga beli per barang. Dipakai menghitung modal saat barang terjual.">Modal/unit</Term>, align: "right", sortable: true },
+                  { id: "name", header: "Produk", sortable: true, title: true },
+                  { id: "stock", label: "Stok", header: <Term tip="Jumlah barang yang tersedia. Atur Stok minimum lewat tombol Ubah; Anda diberi tanda saat stok menipis.">Stok</Term>, align: "right", sortable: true },
+                  { id: "unit", label: "Modal/unit", header: <Term tip="Rata-rata harga beli per barang. Dipakai menghitung modal saat barang terjual.">Modal/unit</Term>, align: "right", sortable: true },
                   { id: "price", header: "Harga jual", align: "right", sortable: true },
-                  { id: "margin", header: <Term tip="Keuntungan per barang dibanding harga jualnya. Contoh: modal 10.000, jual 15.000 → margin 33%.">Margin</Term>, align: "right", sortable: true },
+                  { id: "margin", label: "Margin", header: <Term tip="Keuntungan per barang dibanding harga jualnya. Contoh: modal 10.000, jual 15.000 → margin 33%.">Margin</Term>, align: "right", sortable: true },
                   { id: "act", header: <span className="sr-only">Aksi</span> },
                 ]}
                 rows={products.map((p) => {

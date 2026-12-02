@@ -10,8 +10,9 @@ Kegunaan di atas dekorasi. Datar, bayangan minimal, tanpa glassmorphism, gradien
 - Tailwind memetakan token yang sama (`tailwind.config.mjs`): `bg-surface`, `text-ink`, `text-subtle`, `border-line`, `bg-primary`, `text-success`, dst.
 
 ## Komponen
-- `src/components/ui/*` — gaya shadcn/ui: Button, Card, Badge, Input/Label, Table, Dialog, DropdownMenu, Tooltip, Skeleton, Separator, DataTable, RichTable.
-- `RichTable` (TanStack Table): untuk halaman server. Sel boleh elemen React; urut memakai nilai `sort`. `DataTable`: untuk data murni.
+- `src/components/ui/*` — gaya shadcn/ui: Button, Card, Badge, Input/Label, Table, Dialog, DropdownMenu, Tooltip, Skeleton, Separator, RichTable, ConfirmDialog (`useConfirm`).
+- `RichTable` (TanStack Table): untuk halaman server. Sel boleh elemen React; urut memakai nilai `sort`. Di bawah 640px tampil sebagai kartu (kolom `title`, `label`, `action` mengatur susunannya) dengan pilihan Urutkan.
+- Semua gaya `:hover` di `globals.css` dibungkus `@media (hover: hover)` agar tidak menempel di layar sentuh. Aturan hover baru harus mengikuti pola yang sama.
 - `src/components/v2/*` — PageTransition (opacity saja), PageSkeleton, TransactionsTable.
 - `src/components/ui.tsx` (berkas lama): PageHead, Kpi, Panel, Empty, Badge, LinkButton, Callout — gaya CSS lama yang sudah memakai token. API dipertahankan agar semua halaman konsisten.
 - Grafik: Recharts (`CashflowChart`), warna dari token.

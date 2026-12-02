@@ -85,7 +85,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
               <RichTable
                 pageSize={15}
                 columns={[
-                  { id: "date", header: "Tanggal" }, { id: "desc", header: "Keterangan" }, { id: "acc", header: "Rekening" }, { id: "amt", header: "Jumlah", align: "right" },
+                  { id: "date", header: "Tanggal" }, { id: "desc", header: "Keterangan", title: true }, { id: "acc", header: "Rekening" }, { id: "amt", header: "Jumlah", align: "right" },
                 ]}
                 rows={moves.slice(0, 15).map((m, i) => ({
                   id: m.entry.id + i,
@@ -105,7 +105,7 @@ export default async function CashPage({ searchParams }: { searchParams: Promise
               {(eqRows ?? []).length > 0 && (
                 <div className="mt-3"><RichTable
                   pageSize={10}
-                  columns={[{ id: "date", header: "Tanggal" }, { id: "desc", header: "Keterangan" }, { id: "amt", header: "Jumlah", align: "right" }]}
+                  columns={[{ id: "date", header: "Tanggal" }, { id: "desc", header: "Keterangan", title: true }, { id: "amt", header: "Jumlah", align: "right" }]}
                   rows={(eqRows ?? []).map((r) => ({
                     id: r.id,
                     cells: {

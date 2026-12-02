@@ -72,7 +72,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
                   pageSize={25}
                   lead={{ label: "Saldo awal", value: idr(opening) }}
                   columns={[
-                    { id: "date", header: "Tanggal" }, { id: "ref", header: "Referensi" }, { id: "desc", header: "Keterangan" },
+                    { id: "date", header: "Tanggal" }, { id: "ref", header: "Referensi" }, { id: "desc", header: "Keterangan", title: true },
                     { id: "d", header: "Debit", align: "right" }, { id: "c", header: "Kredit", align: "right" }, { id: "bal", header: "Saldo", align: "right" },
                   ]}
                   rows={lines.map((r) => ({

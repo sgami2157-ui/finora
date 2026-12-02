@@ -1,9 +1,18 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.2.0";
+export const APP_VERSION = "3.3.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.3.0", date: "2026-12-02", title: "Tabel nyaman di HP",
+    groups: [
+      { label: "Tampilan", items: [
+        "Di HP, tabel (Transaksi, Penjualan, Pembelian, Biaya, Jurnal, Buku Besar, Produk, Kas, Neraca Saldo) tampil sebagai kartu tanpa scroll samping, dengan pilihan Urutkan.",
+        "Efek hover tidak lagi menempel di layar sentuh (menu samping, tombol, kartu).",
+      ] },
+    ],
+  },
   {
     version: "3.2.0", date: "2026-12-01", title: "Dialog konfirmasi dan Neraca Saldo",
     groups: [
