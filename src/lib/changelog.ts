@@ -1,9 +1,18 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.4.0";
+export const APP_VERSION = "3.4.1";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.4.1", date: "2026-12-04", title: "Perbaikan cetak di HP",
+    groups: [
+      { label: "Perbaikan", items: [
+        "Cetak / simpan PDF dari HP tidak lagi memotong kolom di sisi kanan (Buku Besar kehilangan Keterangan, Debit, Kredit, Saldo). Nomor referensi panjang kini patah baris dan keenam kolom muat di halaman.",
+        "Perbaikan yang sama berlaku untuk tabel cetak lain (Laporan Keuangan, Faktur).",
+      ] },
+    ],
+  },
   {
     version: "3.4.0", date: "2026-12-02", title: "Rekonsiliasi Bank",
     groups: [

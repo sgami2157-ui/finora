@@ -91,7 +91,7 @@ export default async function LedgerPage({ searchParams }: { searchParams: Promi
       </div>
       {acc && !res?.error && (
         <PrintSheet business={biz.name} title="BUKU BESAR" subtitle={`${acc.code} ${acc.name} · ${fmtDate(from)} – ${fmtDate(to)}`}>
-          <table className="pt">
+          <table className="pt pt-ledger">
             <thead><tr><th>Tanggal</th><th>Referensi</th><th>Keterangan</th><th className="num">Debit</th><th className="num">Kredit</th><th className="num">Saldo</th></tr></thead>
             <tbody>
               <tr className="grp"><td colSpan={5}>Saldo awal</td><td className="num">{idr(opening)}</td></tr>

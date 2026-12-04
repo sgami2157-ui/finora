@@ -878,3 +878,20 @@ input:focus, select:focus, textarea:focus { box-shadow: var(--ring); }
 .recon-sum dt { color: var(--muted); } .recon-sum dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .recon-sum > div.ok dd { color: rgb(var(--success-rgb)); } .recon-sum > div.bad dd { color: rgb(var(--danger-rgb)); }
 .form .field textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; resize: vertical; }
+
+/* v3.4.1 — cetak: tabel tidak boleh melebihi halaman (nomor referensi panjang tanpa spasi memotong kolom di kanan, terutama di HP) */
+@media print {
+  .print-doc, .pd-body { max-width: 100%; overflow: visible; }
+  /* Penyebab utama: di HP lebar halaman cetak < 800px, sehingga aturan layar `.main table {display:block; overflow-x:auto; white-space:nowrap}`
+     ikut berlaku dan tabel dipotong di kanan. Kembalikan ke tabel biasa saat dicetak. */
+  .print-doc .pt { display: table !important; width: 100%; max-width: 100%; overflow: visible !important; white-space: normal !important; }
+  .print-doc .pd-meta { overflow: visible !important; white-space: normal !important; }
+  .print-doc .pt td:first-child, .print-doc .pt th:first-child { min-width: 0 !important; }
+  .pt td:not(.num), .pt th:not(.num) { overflow-wrap: anywhere; word-break: break-word; }
+  .pt-ledger { table-layout: fixed; width: 100%; font-size: 8.5pt; }
+  .pt-ledger th, .pt-ledger td { padding: 4px 4px; box-sizing: border-box; vertical-align: top; }
+  .pt-ledger th { letter-spacing: 0; white-space: nowrap; }
+  .pt-ledger .num { font-size: 8pt; }
+  .pt-ledger th:nth-child(1) { width: 14%; } .pt-ledger th:nth-child(2) { width: 20%; } .pt-ledger th:nth-child(3) { width: 20%; }
+  .pt-ledger th:nth-child(4), .pt-ledger th:nth-child(5) { width: 15%; } .pt-ledger th:nth-child(6) { width: 16%; }
+}
