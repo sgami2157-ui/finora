@@ -1,9 +1,20 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.4.1";
+export const APP_VERSION = "3.5.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.5.0", date: "2026-12-06", title: "Laporan per hari atau bulan",
+    groups: [
+      { label: "Fitur baru", items: [
+        "Laporan Keuangan punya pemilih periode: Harian (dengan tombol hari sebelumnya/berikutnya), Bulanan, atau Rentang, plus tombol cepat Hari ini, Kemarin, Bulan ini, Bulan lalu, Tahun ini.",
+        "Laba Rugi dan Arus Kas hanya menghitung periode yang dipilih; Neraca tetap posisi per tanggal akhir (akumulasi). Keterangan ini ditulis jelas di tiap panel.",
+        "Kartu baru \"Kas bersih periode\" (uang masuk dikurangi keluar) di ringkasan laporan.",
+        "Tanggal yang rusak atau terbalik di alamat halaman tidak lagi menimbulkan galat: dipakai periode bawaan atau ditukar otomatis.",
+      ] },
+    ],
+  },
   {
     version: "3.4.1", date: "2026-12-04", title: "Perbaikan cetak di HP",
     groups: [

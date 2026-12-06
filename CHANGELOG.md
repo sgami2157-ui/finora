@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.5.0 — 2026-12-06
+Laporan Keuangan: pemilih periode Harian/Bulanan/Rentang + tombol cepat; Laba Rugi dan Arus Kas hanya periode terpilih; kartu Kas bersih periode; validasi tanggal.
+
 ## 3.4.1 — 2026-12-04
 Cetak/PDF dari HP tidak memotong kolom kanan tabel (aturan tabel-geser layar HP ikut berlaku saat cetak); Buku Besar memakai lebar kolom tetap.
 

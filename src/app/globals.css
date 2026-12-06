@@ -895,3 +895,19 @@ input:focus, select:focus, textarea:focus { box-shadow: var(--ring); }
   .pt-ledger th:nth-child(1) { width: 14%; } .pt-ledger th:nth-child(2) { width: 20%; } .pt-ledger th:nth-child(3) { width: 20%; }
   .pt-ledger th:nth-child(4), .pt-ledger th:nth-child(5) { width: 15%; } .pt-ledger th:nth-child(6) { width: 16%; }
 }
+
+/* v3.5 — pemilih periode laporan */
+.period { display: grid; gap: 10px; margin-bottom: 14px; }
+.period-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
+.chip.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--card)); color: var(--primary); }
+@media (hover: hover) { .chip:hover { border-color: var(--primary); } }
+.period .filter { margin: 0; }
+.period-step { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
+.period-step .icon-btn { width: 44px; height: 46px; min-height: 46px; font-size: 22px; line-height: 1; }
+.period-step .icon-btn:disabled { opacity: .4; }
+.period .filter .field input[type="month"], .period .filter .field input[type="date"] { width: 100%; min-width: 0; min-height: 46px; }
+.period .filter .seg { align-self: end; }
+@media (max-width: 800px) { .period .filter > * { grid-column: 1 / -1; } }
+.period .filter .seg button { grid-column: auto; }
+.period-step > * { grid-column: auto !important; min-width: 0; }
