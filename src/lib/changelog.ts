@@ -1,9 +1,18 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.6.0";
+export const APP_VERSION = "3.6.1";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.6.1", date: "2026-12-13", title: "Batalkan faktur mengikuti rantai pembalikan",
+    groups: [
+      { label: "Perbaikan", items: [
+        "Batalkan faktur kini membalik jurnal aktif terakhir pada rantai pembalikan. Sebelumnya, jurnal yang sudah dibalik lalu dibalik lagi terlewat dan meninggalkan kas dan penjualan ganda.",
+        "Koreksi data: sisa jurnal aktif INV-202612-025A8C (Rp 36.000, 13 Des) sudah dibalik; saldo 13 Des kembali Rp 0.",
+      ] },
+    ],
+  },
   {
     version: "3.6.0", date: "2026-12-13", title: "Pembalikan jurnal yang aman",
     groups: [

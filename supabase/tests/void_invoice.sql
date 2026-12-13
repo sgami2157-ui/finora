@@ -6,7 +6,7 @@ set local role authenticated;
 do $$
 declare
   b uuid := (select id from businesses limit 1); c uuid; ca uuid; exp_acc uuid; d date := jakarta_today();
-  e1 uuid; e2 uuid; r1 uuid; r2 uuid; pid uuid; pur uuid; s1 uuid; s2 uuid; j uuid; res jsonb; q numeric; v numeric; n int;
+  e1 uuid; e2 uuid; r1 uuid; r2 uuid; pid uuid; pur uuid; s1 uuid; s2 uuid; s3 uuid; j uuid; res jsonb; q numeric; v numeric; n int;
   base numeric; after_ numeric; ok boolean; st text;
 begin
   select id, account_id into c, ca from cash_accounts where business_id = b and is_active limit 1;
@@ -72,6 +72,21 @@ begin
   select stock_qty into q from products where id = pid;
   if q <> 10 then raise exception 'GAGAL: stok kasus sebagian % (harus 10)', q; end if;
 
+  -- 7b. Kasus 025A8C: jurnal penjualan dibalik lalu dibalik lagi (ujung rantai kedalaman 2 = aktif). Batalkan faktur harus membalik ujung rantai itu.
+  s3 := create_sale(b, d, null, 'Pelanggan uji 3', jsonb_build_array(jsonb_build_object('product_id', pid, 'qty', 1, 'unit_price', 3000)), 0, null, c);
+  perform set_config('finora.void_write', '1', true);
+  r1 := reverse_journal_entry((select journal_entry_id from invoices where id = s3), d);
+  perform reverse_journal_entry(r1, d);
+  perform set_config('finora.void_write', '', true);
+  res := void_invoice(s3, 'uji rantai pembalikan', null);
+  perform set_config('finora.void_write', '', true);
+  if (res->>'reversed')::int <> 3 then raise exception 'GAGAL: rantai: % (harus 3 dibalik: ujung rantai, bayar, HPP)', res; end if;
+  select stock_qty into q from products where id = pid;
+  if q <> 10 then raise exception 'GAGAL: stok kasus rantai % (harus 10)', q; end if;
+  select count(*) into n from journal_entries e where e.business_id = b and e.status = 'posted' and e.kind = 'reversal'
+    and e.reverses_id in (select id from journal_entries where reverses_id = (select journal_entry_id from invoices where id = s3)) ;
+  if n <> 0 then raise exception 'GAGAL: ujung rantai masih aktif (%)', n; end if;
+
   -- 8. Sekarang pembelian boleh dibatalkan (stok utuh) dan stok jadi nol
   res := void_invoice(pur, 'uji batal pembelian', null);
   select stock_qty, stock_value into q, v from products where id = pid;
@@ -85,6 +100,6 @@ begin
   if not ok then raise exception 'GAGAL: jurnal tidak seimbang'; end if;
   select count(*) into n from (select entry_id from journal_lines group by entry_id having sum(debit) <> sum(credit)) x;
   if n <> 0 then raise exception 'GAGAL: % jurnal timpang', n; end if;
-  raise exception 'ROLLBACK_OK tanggal pembalik >= asli & default WIB, jurnal terhubung diblokir, batal penjualan (3 jurnal + stok), pembelian ditolak saat stok terpakai lalu berhasil, kasus sebagian, penjaga kolom, saldo kembali, jurnal seimbang';
+  raise exception 'ROLLBACK_OK tanggal pembalik >= asli & default WIB, jurnal terhubung diblokir, batal penjualan (3 jurnal + stok), pembelian ditolak saat stok terpakai lalu berhasil, kasus sebagian, kasus rantai pembalikan, penjaga kolom, saldo kembali, jurnal seimbang';
 end $$;
 rollback;

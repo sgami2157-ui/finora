@@ -19,4 +19,4 @@ Tes aplikasi (logika murni): `npm test`.
 
 - `bank_reconciliation.sql` — rekonsiliasi bank: impor, cocok otomatis (hanya pasangan tunggal), jurnal dari mutasi, residual = 0, selisih tanpa catatan ditolak, penjaga tulis langsung, baris terkunci, riwayat tak berubah. Rollback-only. Catatan: bendera `finora.bank_write` bertahan sepanjang transaksi, jadi tes mematikannya sebelum menguji tulis langsung.
 
-- `void_invoice.sql` — tanggal pembalik >= jurnal asli dan default WIB, jurnal terhubung diblokir, Batalkan faktur (penjualan + HPP + stok, pembelian ditolak saat stok terpakai), kasus pembalikan sebagian, penjaga kolom pembatalan, saldo kembali, jurnal seimbang. Rollback-only.
+- `void_invoice.sql` — tanggal pembalik >= jurnal asli dan default WIB, jurnal terhubung diblokir, Batalkan faktur (penjualan + HPP + stok, pembelian ditolak saat stok terpakai), kasus pembalikan sebagian, kasus rantai pembalikan (dibalik lalu dibalik lagi), penjaga kolom pembatalan, saldo kembali, jurnal seimbang. Rollback-only.
