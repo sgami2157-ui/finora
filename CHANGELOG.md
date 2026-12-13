@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.6.0 — 2026-12-13
+Tanggal pembalik memakai WIB dan tidak mendahului jurnal asli; jurnal terhubung faktur/pembayaran/stok tidak bisa dibalik sendirian; fitur Batalkan faktur (void_invoice); koreksi data DB9923 dan 025A8C. Migrasi `0019_safe_reversal_void_invoice.sql`, `0020_fix_reversal_dates_025a8c.sql`.
+
 ## 3.5.0 — 2026-12-06
 Laporan Keuangan: pemilih periode Harian/Bulanan/Rentang + tombol cepat; Laba Rugi dan Arus Kas hanya periode terpilih; kartu Kas bersih periode; validasi tanggal.
 

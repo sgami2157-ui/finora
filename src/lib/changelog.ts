@@ -1,9 +1,26 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.5.0";
+export const APP_VERSION = "3.6.0";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.6.0", date: "2026-12-13", title: "Pembalikan jurnal yang aman",
+    groups: [
+      { label: "Perbaikan", items: [
+        "Jurnal pembalik kini bertanggal hari ini menurut WIB dan tidak pernah lebih awal dari jurnal aslinya. Sebelumnya, antara pukul 00.00 dan 07.00 WIB tanggalnya mundur sehari dan menggeser laporan harian.",
+        "Tanggal \"hari ini\" pada rekonsiliasi bank juga memakai WIB, sehingga tanggal hari ini tidak lagi ditolak sebagai masa depan di dini hari.",
+        "Jurnal yang terhubung dengan faktur, pembayaran, atau stok tidak lagi bisa dibalik sendirian dari halaman Jurnal; cara ini membuat Piutang Usaha negatif dan stok tidak kembali.",
+      ] },
+      { label: "Fitur baru", items: [
+        "Tombol Batalkan faktur di halaman faktur: membalik jurnal faktur, pembayaran, dan HPP, mengembalikan stok, lalu menandai faktur batal, semuanya dalam satu transaksi. Alasan wajib diisi. Pembelian yang stoknya sudah terpakai ditolak.",
+      ] },
+      { label: "Koreksi data", items: [
+        "INV-202612-DB9923 (Rp 15.000) dibatalkan penuh sehingga Piutang Usaha kembali Rp 0.",
+        "Tanggal empat jurnal pembalik INV-202612-025A8C (Rp 36.000) dikoreksi ke 13 Des 2026. Nilainya tidak berubah.",
+      ] },
+    ],
+  },
   {
     version: "3.5.0", date: "2026-12-06", title: "Laporan per hari atau bulan",
     groups: [

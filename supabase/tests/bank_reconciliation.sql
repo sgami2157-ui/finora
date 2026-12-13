@@ -3,7 +3,7 @@ begin;
 select set_config('request.jwt.claims', json_build_object('sub', (select user_id from business_members where role = 'owner' limit 1), 'role', 'authenticated')::text, true);
 set local role authenticated;
 do $$
-declare b uuid := (select id from businesses limit 1); c uuid; ca uuid; d date := current_date; exp_acc uuid;
+declare b uuid := (select id from businesses limit 1); c uuid; ca uuid; d date := jakarta_today(); exp_acc uuid;
         pv record; pv0 record; n int; l_in uuid; l_out uuid; l_fee uuid; l_int uuid; rid uuid; ok boolean; lb_before numeric; lb_after numeric;
 begin
   select id, account_id into c, ca from cash_accounts where business_id = b and is_active limit 1;

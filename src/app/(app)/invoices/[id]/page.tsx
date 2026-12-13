@@ -7,6 +7,7 @@ import { Badge, Callout, Empty, Kpi, PageHead, Panel, Term } from "@/components/
 import PayForm from "@/components/PayForm";
 import PrintButton from "@/components/PrintButton";
 import PrintSheet from "@/components/PrintSheet";
+import VoidInvoiceButton from "@/components/VoidInvoiceButton";
 
 const KIND: Record<string, { label: string; doc: string; back: string; party: string; dir: "in" | "out"; pay: string }> = {
   sale: { label: "Penjualan", doc: "FAKTUR PENJUALAN", back: "/sales", party: "Pelanggan", dir: "in", pay: "Pembayaran diterima" },
@@ -27,6 +28,8 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
   const k = KIND[inv.type as string] ?? KIND.sale;
   const partyId = (inv.customer_id ?? inv.supplier_id) as string | null;
 
+  const mvRes = await sb.from("inventory_movements").select("id", { count: "exact", head: true }).eq("business_id", biz.id).eq("invoice_id", id);
+  const hasStock = (mvRes.count ?? 0) > 0;
   const [partyRes, payRes, cash, entryRes] = await Promise.all([
     partyId ? sb.from(inv.type === "sale" ? "customers" : "suppliers").select("name").eq("id", partyId).maybeSingle() : Promise.resolve({ data: null }),
     sb.from("payments").select("id,amount,paid_on,cash_account_id,created_at").eq("business_id", biz.id).eq("invoice_id", id).order("paid_on").order("created_at"),
@@ -56,6 +59,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
       <PageHead title={`${k.label} ${inv.number}`} desc={`Tanggal ${fmtDate(inv.issue_date as string)}${inv.due_date ? ` · jatuh tempo ${fmtDate(inv.due_date as string)}` : ""}`}>
         <a className="btn ghost" href={k.back}>← Kembali</a>
         <PrintButton formats={["a4", "t80", "t58"]} />
+        <VoidInvoiceButton invoiceId={id} number={inv.number as string} back={k.back} hasStock={hasStock} />
       </PageHead>
       <div className="kpis">
         <Kpi label="Total tagihan" value={idr(total)} icon="coin" tone="pri" hint={badge} />
