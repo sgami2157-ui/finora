@@ -1,9 +1,18 @@
 /** Versi aplikasi dan catatan rilis. Hanya memuat hal yang benar-benar sudah ada di kode. */
-export const APP_VERSION = "3.6.1";
+export const APP_VERSION = "3.6.2";
 
 export type Release = { version: string; date: string; title: string; groups: { label: string; items: string[] }[] };
 
 export const RELEASES: Release[] = [
+  {
+    version: "3.6.2", date: "2026-12-20", title: "Laporan: rekonsiliasi laba periode dan kumulatif",
+    groups: [
+      { label: "Perbaikan", items: [
+        "Laba Rugi kini menampilkan baris \"Laba (rugi) sebelum periode ini\" dan \"Laba bersih kumulatif\" bila ada hasil usaha di luar periode terpilih, sehingga cocok dengan Neraca dan Neraca Saldo yang bersifat akumulasi.",
+        "Keterangan Neraca Saldo menyebut bahwa angkanya akumulasi sejak awal.",
+      ] },
+    ],
+  },
   {
     version: "3.6.1", date: "2026-12-13", title: "Batalkan faktur mengikuti rantai pembalikan",
     groups: [

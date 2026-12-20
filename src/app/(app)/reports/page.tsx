@@ -31,6 +31,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const cfNet = cfSum("operasi") + cfSum("investasi") + cfSum("pendanaan");
   const revenue = sumBy(period, "revenue"), cogs = sumBy(period, "cogs"), exp = sumBy(period, "expense");
   const net = revenue - cogs - exp;
+  const cumNet = sumBy(upto, "revenue") - sumBy(upto, "cogs") - sumBy(upto, "expense");
+  const priorNet = cumNet - net; // laba/rugi sebelum periode terpilih; ikut dihitung di Neraca dan Neraca Saldo (akumulasi)
   const assets = sumBy(upto, "asset"), liab = sumBy(upto, "liability");
   const eq = sumBy(upto, "equity") + sumBy(upto, "revenue") - sumBy(upto, "cogs") - sumBy(upto, "expense");
   const tbRows = upto.filter((r) => r.cents !== 0);
@@ -66,6 +68,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
           <div className="table-wrap"><table><tbody>
             {row("Pendapatan", revenue, false, "Total uang dari penjualan sebelum dikurangi apa pun.")}{row("Harga pokok penjualan", cogs, false, "Modal barang yang sudah terjual (HPP).")}{row("Laba kotor", revenue - cogs, true, "Pendapatan dikurangi modal barang. Belum dikurangi biaya operasional.")}
             {row("Beban operasional", exp, false, "Biaya menjalankan usaha: sewa, listrik, gaji, dll.")}{row("Laba bersih", net, true, "Yang benar-benar tersisa setelah semua biaya. Negatif berarti rugi.")}
+            {priorNet !== 0 && <>{row("Laba (rugi) sebelum periode ini", priorNet, false, "Hasil usaha sebelum tanggal awal periode. Tidak ikut Laba Rugi di atas, tetapi sudah termasuk di Neraca dan Neraca Saldo.")}{row("Laba bersih kumulatif (sejak awal)", cumNet, true, "Laba bersih periode ditambah semua periode sebelumnya. Angka inilah yang masuk ke ekuitas di Neraca.")}</>}
           </tbody></table></div>
         </Panel>
         <Panel title="Neraca (kekayaan usaha)" desc={`Posisi per ${fmtDate(to)} (akumulasi sejak awal, bukan hanya periode)`}>
@@ -93,7 +96,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         )}
         {cfOpen + cfNet !== cfClose && <Callout tone="warn" title="Ada selisih">Saldo awal ditambah perubahan tidak sama dengan saldo akhir; mohon periksa jurnal pada periode ini.</Callout>}
       </Panel>
-      <Panel title="Neraca Saldo (untuk akuntan)" desc={`Per ${fmtDate(to)}`} className="mt">
+      <Panel title="Neraca Saldo (untuk akuntan)" desc={`Per ${fmtDate(to)} · akumulasi sejak awal, bukan hanya periode`} className="mt">
         {tbRows.length === 0 ? <Empty icon="scale" title="Belum ada saldo" desc="Neraca saldo terisi setelah ada transaksi tercatat." /> : (
           <RichTable
             pageSize={50}

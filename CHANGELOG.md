@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## 3.6.2 — 2026-12-20
+Laporan Keuangan: baris laba sebelum periode dan laba kumulatif agar Laba Rugi (periode) dapat direkonsiliasi dengan Neraca/Neraca Saldo (akumulasi).
+
 ## 3.6.1 — 2026-12-13
 Batalkan faktur menelusuri rantai pembalikan (jurnal yang dibalik lalu dibalik lagi tidak lagi terlewat); koreksi sisa jurnal aktif INV-202612-025A8C (migrasi 0021, 0022).
 
