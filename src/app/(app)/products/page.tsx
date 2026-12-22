@@ -3,7 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, getCashAccounts, getBalances, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
 import { fmtDate } from "@/lib/format";
-import { ProductActions, ProductRowActions } from "@/components/ProductForms";
+import { ProductActions, ProductRowActions, StockRequests } from "@/components/ProductForms";
 import { Badge, Callout, Empty, Kpi, PageHead, Panel, Term } from "@/components/ui";
 import BusinessTypeSwitch, { type BusinessType } from "@/components/BusinessTypeSwitch";
 import RecipePanel, { type SavedRow } from "@/components/RecipePanel";
@@ -21,7 +21,7 @@ export default async function ProductsPage() {
   if (!biz) return (<><PageHead title="Produk & Persediaan" /><Empty icon="inbox" title="Buat bisnis terlebih dahulu"><a className="btn primary" href="/dashboard">Ke Dashboard</a></Empty></>);
 
   const sb = await supabaseServer();
-  const [cash, pRes, mRes, bal, setRes, ingRes, recRes] = await Promise.all([
+  const [cash, pRes, mRes, bal, setRes, ingRes, recRes, reqRes, userRes] = await Promise.all([
     getCashAccounts(biz.id),
     sb.from("products").select("id,name,sku,sell_price,stock_qty,stock_value,min_stock").eq("business_id", biz.id).is("deleted_at", null).order("name").limit(500),
     sb.from("inventory_movements").select("id,product_id,movement,qty,total_cost,moved_on").eq("business_id", biz.id).not("product_id", "is", null).order("moved_on", { ascending: false }).order("created_at", { ascending: false }).limit(15),
@@ -29,6 +29,8 @@ export default async function ProductsPage() {
     sb.from("business_settings").select("business_type").eq("business_id", biz.id).maybeSingle(),
     sb.from("ingredients").select("id,name,unit,ref_price").eq("business_id", biz.id).is("deleted_at", null).limit(1000),
     sb.from("recipe_items").select("product_id,ingredient_id,qty").eq("business_id", biz.id).limit(5000),
+    sb.from("stock_adjustment_requests").select("id,product_id,counted_qty,count_date,reason").eq("business_id", biz.id).eq("status", "pending").order("created_at", { ascending: true }).limit(50),
+    sb.auth.getUser(),
   ]);
   const bizType: BusinessType = (setRes.data as { business_type?: string } | null)?.business_type === "fnb" ? "fnb" : "umum";
   const ingById = new Map(((ingRes.data ?? []) as { id: string; name: string; unit: string; ref_price: number | string | null }[]).map((i) => [i.id, i]));
@@ -42,6 +44,14 @@ export default async function ProductsPage() {
   }));
   const moves = (mRes.data ?? []) as M[];
   const nameOf = new Map(products.map((p) => [p.id, p.name]));
+  const uid = userRes.data.user?.id;
+  const { data: memRow } = uid ? await sb.from("business_members").select("role").eq("business_id", biz.id).eq("user_id", uid).maybeSingle() : { data: null };
+  const myRole = (memRow as { role?: string } | null)?.role ?? "viewer";
+  const canPost = ["owner", "admin", "accountant"].includes(myRole);
+  const qtyOf = new Map(products.map((p) => [p.id, p.stock_qty]));
+  const stockReqs = ((reqRes.data ?? []) as { id: string; product_id: string; counted_qty: number | string; count_date: string; reason: string | null }[]).map((r) => ({
+    id: r.id, product_name: nameOf.get(r.product_id) ?? "Produk", counted_qty: Number(r.counted_qty), current_qty: qtyOf.get(r.product_id) ?? 0, count_date: r.count_date, reason: r.reason,
+  }));
 
   const stockValue = products.reduce((s, p) => s + toCents(p.stock_value), 0);
   const empty = products.filter((p) => p.stock_qty <= 0).length;
@@ -72,8 +82,13 @@ export default async function ProductsPage() {
           <RecipePanel key={products.map((p) => p.id).join(",")} businessId={biz.id} products={products.map((p) => ({ id: p.id, name: p.name, sell_price: p.sell_price }))} saved={saved} />
         </Panel>
       )}
+      {(stockReqs.length > 0 || !canPost) && (
+        <Panel title="Permintaan penyesuaian stok" desc="Hasil hitung dari staf menunggu persetujuan sebelum stok dan jurnal berubah">
+          <StockRequests requests={stockReqs} canReview={canPost} />
+        </Panel>
+      )}
       <div className="split">
-        <Panel title="Kelola stok"><ProductActions businessId={biz.id} products={products} cashAccounts={cash.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))} /></Panel>
+        <Panel title="Kelola stok"><ProductActions businessId={biz.id} products={products} cashAccounts={cash.map((c) => ({ id: c.id, name: c.name, kind: c.kind }))} canPostAdjustment={canPost} /></Panel>
         <div className="stack">
           <Panel title="Daftar produk">
             {products.length === 0 ? (

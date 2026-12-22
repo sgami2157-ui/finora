@@ -43,11 +43,14 @@ Tes baru Phase 0: `inventory_movement_guard.sql`, `security_grants.sql` (hanya-b
 | Peran dan hak akses | `role_matrix.sql`, `security_grants.sql`, `financial_guards.sql` |
 | Resep F&B | `fnb_recipes.sql`, `fnb.test.ts` |
 
+## 3b. Tes keamanan 0025
+`role_matrix.sql` (61 izin per peran), `adversarial_guards.sql` (lintas-tenant, masukan jahat, bendera, TRUNCATE, permintaan opname), `security_grants.sql` (termasuk TRUNCATE). Setiap penjaga dibuktikan dengan mutasi: penjaga dirusak pada salinan DB dan tes harus gagal. Dua pengecualian yang diketahui: hak INSERT `audit_logs` dan trigger penjaga stok pada berkas ini ditutup lapis kedua oleh RLS / diuji di `inventory_movement_guard.sql`.
+
 ## 4. CI (`.github/workflows/ci.yml`)
-Job `web` (Node 22): pasang dependensi (`npm ci` bila `package-lock.json` ada; bila tidak, peringatan dan `npm install`), `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` (env placeholder non-rahasia). Job `database`: Postgres 16 service, `scripts/db-test.sh all`. **Status: belum pernah dijalankan** (lihat bagian Blocked di laporan Phase 0).
+Job `web` (Node 22): gagal bila `package-lock.json` tidak ada, lalu `npm ci` (satu-satunya cara pasang dependensi), `npm test`, `npm run typecheck`, `npm run lint`, `npm run build` (env placeholder non-rahasia). Job `database`: Postgres 16 service, `scripts/db-test.sh all`. **Status: belum pernah dijalankan** (lihat bagian Blocked di laporan Phase 0).
 
 ### Lockfile (tindakan manual)
-Repo tidak memiliki `package-lock.json`. Di komputer dengan jaringan: `npm install` lalu commit `package-lock.json`. Setelah itu CI otomatis memakai `npm ci`. Jangan memperbarui versi dependensi pada langkah itu.
+Repo tidak memiliki `package-lock.json` (tidak dapat dibuat di sandbox tanpa jaringan registry; diuji). Jalankan workflow GitHub **Buat lockfile** (Actions → Run workflow), unduh artefak `package-lock`, commit ke repo; atau `npm install --package-lock-only` di komputer berjaringan. Sampai itu dilakukan, job `web` CI GAGAL dengan pesan jelas (disengaja: tidak ada build tanpa lockfile). Jangan memperbarui versi dependensi pada langkah itu.
 
 ### Lint
 `.eslintrc.json` (`next/core-web-vitals`, `react/no-unescaped-entities` dimatikan karena teks Indonesia memuat tanda kutip) dan devDependencies `eslint ^8.57.1`, `eslint-config-next ^15.0.0` ditambahkan. **Belum dijalankan** (tanpa jaringan di sandbox). Bila `npm run lint` melaporkan temuan pada kode lama, perbaiki bertahap atau turunkan aturan spesifik menjadi `warn`; jangan hapus skrip lint.

@@ -24,25 +24,32 @@ Sumber: pembacaan katalog produksi (hanya-baca), tes pada DB terisolasi, dan pem
 - Service-role key hanya di `src/lib/supabase/server.ts` (fungsi server khusus) dan `src/app/api/cron/notify/route.ts` (dilindungi `CRON_SECRET`); tidak ada di kode klien. Tidak ada kunci di repositori (hanya nama variabel di `.env.example`).
 - Token Google Drive dienkripsi (`TOKEN_ENCRYPTION_KEY`), kolom token tidak dapat dibaca klien (hak kolom).
 
-## Matriks peran (perilaku SAAT INI, diuji `role_matrix.sql`)
+## Matriks peran (setelah 0025; diuji `role_matrix.sql`, 61 pemeriksaan, dan `adversarial_guards.sql`)
 | Operasi | owner | admin | accountant | staff | viewer |
 |---|---|---|---|---|---|
 | Baca data bisnis | ya | ya | ya | ya | ya |
-| create_product, stock_in, create_sale | ya | ya | ya | ya | tidak |
-| create_journal_entry (jurnal manual), adjust_stock | ya | ya | ya | **ya** | tidak |
+| create_product, stock_in, create_sale, record_payment, record_transfer (jurnal otomatisnya tetap tercatat) | ya | ya | ya | ya | tidak |
+| Jurnal manual: `create_journal_entry`, INSERT/UPDATE `journal_entries`/`journal_lines`, `post_journal_entry`, `reverse_journal_entry` (S-6) | ya | ya | ya | **tidak** | tidak |
+| `adjust_stock` (posting penyesuaian stok) | ya | ya | ya | **tidak** | tidak |
+| `request_stock_adjustment` (permintaan/hasil hitung) | ya | ya | ya | ya | tidak |
+| `review_stock_adjustment` (setujui/tolak, memposting lewat `adjust_stock`) | ya | ya | ya | tidak | tidak |
+| Tambah/ubah nama, kode, tipe, aktif akun; `create_cash_account` (S-5) | ya | ya | ya | **tidak** | tidak |
 | void_invoice, record_owner_equity, rekonsiliasi bank | ya | ya | ya | tidak | tidak |
 | close_month, close_year | ya | ya | tidak | tidak | tidak |
-| reopen_period | ya | tidak | tidak | tidak | tidak |
+| reopen_period (resmi, beralasan, tercatat di `period_closings`) | ya | tidak | tidak | tidak | tidak |
+| Ubah/hapus `locked_until` langsung (S-10) | **tidak** | **tidak** | tidak | tidak | tidak |
 | Ubah `business_members` | ya | tidak | tidak | tidak | tidak |
-| Ubah `locked_until` langsung (melewati reopen_period) | **ya** | **ya** | tidak | tidak | tidak |
-| Ubah nama/kode/aktif akun bagan akun | ya | ya | ya | **ya** | tidak |
-(Baris tebal = perilaku yang perlu dikonfirmasi pemilik.)
+| TRUNCATE tabel mana pun, tulis langsung `audit_logs` | tidak | tidak | tidak | tidak | tidak |
+Baris tebal = perubahan dari 0025. Mekanisme: penjaga trigger + bendera transaksi-lokal (`finora.journal_ctx`, `finora.period_write`, `finora.stock_review`, plus `finora.stock_write` dari 0023), RLS `accounts`, dan RPC dengan pemeriksaan peran. Bendera hanya diatur oleh fungsi terdaftar (tes memeriksa daftar putih) dan direset di akhir jendelanya.
 
-## Keputusan yang diminta dari pemilik (tidak diubah tanpa persetujuan)
-1. **S-5 (disarankan):** batasi UPDATE/INSERT/DELETE `accounts` untuk staff (hanya owner/admin/accountant). Draf: ganti kebijakan `accounts_ins`/`accounts_upd` ke peran `owner, admin, accountant`. Perlu dicek bahwa UI tidak membuat akun lewat staff.
-2. **S-6:** apakah staff boleh jurnal manual dan penyesuaian stok? Disarankan membatasi `create_journal_entry` (kind 'general' manual) dan `adjust_stock` ke accountant ke atas, karena memengaruhi laba.
-3. **S-10 (disarankan):** tambahkan trigger penjaga pada `business_settings` sehingga `locked_until` hanya dapat berubah lewat `close_month`/`close_year`/`reopen_period` (bendera transaksi lokal, pola yang sama). Perlu migrasi baru dan tes; belum dibuat karena mengubah perilaku keamanan produksi.
-4. Setuju menerapkan 0023 lalu 0024 ke produksi (lihat `docs/DATABASE.md`).
+### Perubahan perilaku yang harus diketahui pemilik
+- Staf yang membuka "Hitung ulang" di halaman Produk kini mengirim *permintaan*; stok dan jurnal baru berubah setelah owner/admin/akuntan menyetujui (panel "Permintaan penyesuaian stok").
+- Staf tidak dapat menambah rekening kas/bank (`create_cash_account`, karena membuat akun) maupun membalik jurnal. Jika toko ingin staf menambah rekening, itu keputusan terpisah.
+- `record_transfer` tetap boleh untuk staf (perilaku lama dipertahankan); ini keputusan yang dapat diperketat.
+- Operasi di SQL editor/service role (tanpa JWT pengguna) tidak terkena pemeriksaan peran jurnal/`locked_until`; itu jalur administrator database, bukan klien.
+
+## Keputusan pemilik
+S-5, S-6, S-10, opname: **diimplementasikan di 0025 sesuai instruksi Final Review** (belum diterapkan ke produksi). Masih menunggu persetujuan: menerapkan 0023, 0024, 0025 ke produksi (lihat `docs/DATABASE.md`).
 
 ## Langkah manual dashboard (belum dilakukan)
 1. Supabase → Authentication → Policies/Password security: **aktifkan Leaked Password Protection**.

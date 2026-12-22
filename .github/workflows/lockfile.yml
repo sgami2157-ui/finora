@@ -1,0 +1,21 @@
+name: Buat lockfile
+# Sekali pakai: menghasilkan package-lock.json dari package.json, lalu menyediakannya sebagai artefak untuk di-commit pemilik.
+# Tidak membutuhkan rahasia dan tidak mendorong apa pun ke repositori.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --dry-run --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json

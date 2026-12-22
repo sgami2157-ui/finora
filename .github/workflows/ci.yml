@@ -29,14 +29,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Pasang dependensi (lockfile)
+          cache-dependency-path: package-lock.json
+      - name: Wajib ada lockfile
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            echo "::warning title=Lockfile belum ada::package-lock.json tidak ditemukan; memakai 'npm install' (tidak reprodusibel). Jalankan 'npm install' di komputer Anda dan commit package-lock.json."
-            npm install --no-audit --no-fund
-          fi
+          test -f package-lock.json || { echo "::error title=package-lock.json tidak ada::CI hanya memakai 'npm ci'. Jalankan workflow 'Buat lockfile' atau 'npm install --package-lock-only' lalu commit package-lock.json."; exit 1; }
+      - name: Pasang dependensi (npm ci; gagal bila lockfile tidak cocok dengan package.json)
+        run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run typecheck
       - run: npm run lint

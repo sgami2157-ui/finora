@@ -25,7 +25,8 @@ Sumber kebenaran skema: berkas di `supabase/migrations/` (diterapkan berurutan m
 | 0021 | void_invoice mengikuti rantai pembalikan | 0019 |
 | 0022 | **NO-OP** (dulu koreksi data produksi) | — |
 | 0023 | **Belum diterapkan ke produksi.** Penjaga inventory_movements + perbarui create_sale/stock_in/adjust_stock | 0006, 0019 |
-| 0024 | **Belum diterapkan ke produksi.** Pengerasan hak akses (cabut anon, audit_logs append-only) | 0001 |
+| 0024 | **Belum diterapkan ke produksi.** Pengerasan hak akses (cabut anon, audit_logs append-only, cabut TRUNCATE/TRIGGER/REFERENCES dari klien) | 0001 |
+| 0025 | **Belum diterapkan ke produksi.** Hak akses minimal: jurnal manual hanya accountant+, RLS akun, penjaga `locked_until`, `adjust_stock` accountant+, tabel dan RPC permintaan opname | 0010, 0015, 0023, 0024 |
 
 ## Aturan penulisan migrasi
 1. Hanya perubahan skema/fungsi. **Koreksi data tidak boleh masuk `supabase/migrations/`** (lihat `supabase/data-fixes/README.md`).
@@ -42,7 +43,7 @@ Dua berkas ini memuat koreksi data khusus produksi (UUID bisnis, assert jumlah b
 - Dampak ke database baru/staging: koreksi tidak berjalan.
 
 ## PERINGATAN: versi migrasi repo tidak cocok dengan catatan produksi
-Berkas repo bernomor `0001_…`..`0024_…`, sedangkan catatan migrasi produksi memakai versi timestamp (mis. `20261213040722` untuk 0020; lihat `list_migrations`). Akibatnya `supabase db push` ke **produksi** akan menganggap semua berkas belum diterapkan dan mencoba menjalankannya. **Jangan memakai `supabase db push` ke produksi.** Terapkan migrasi baru satu per satu (SQL editor atau MCP `apply_migration`), atau lebih dulu rekonsiliasi riwayat dengan `supabase migration repair` (diuji di staging). Untuk project baru/staging `db push` aman karena riwayat kosong.
+Berkas repo bernomor `0001_…`..`0025_…`, sedangkan catatan migrasi produksi memakai versi timestamp (mis. `20261213040722` untuk 0020; lihat `list_migrations`). Akibatnya `supabase db push` ke **produksi** akan menganggap semua berkas belum diterapkan dan mencoba menjalankannya. **Jangan memakai `supabase db push` ke produksi.** Terapkan migrasi baru satu per satu (SQL editor atau MCP `apply_migration`), atau lebih dulu rekonsiliasi riwayat dengan `supabase migration repair` (diuji di staging). Untuk project baru/staging `db push` aman karena riwayat kosong.
 
 ## Prosedur
 ### 1. Database kosong (lokal/CI)
@@ -59,13 +60,13 @@ scripts/db-test.sh all          # + tes SQL, pemulihan, baseline vs produksi, up
 ### 3. Produksi existing (hanya setelah persetujuan pemilik)
 1. Pastikan backup (Supabase PITR/backup harian) dan catat versi migrasi saat ini (`supabase migration list`).
 2. Uji dulu di staging yang berisi salinan data, atau minimal `scripts/db-test.sh upgrade`.
-3. Terapkan satu migrasi per waktu (0023 lalu 0024) lewat SQL editor/`apply_migration` (BUKAN `db push`, lihat peringatan), di luar jam ramai.
+3. Terapkan satu migrasi per waktu (0023, 0024, lalu 0025) lewat SQL editor/`apply_migration` (BUKAN `db push`, lihat peringatan), di luar jam ramai.
 4. Setelah tiap migrasi: `supabase/tests/post_upgrade_checks.sql` (semua baris harus 0/false), `supabase/tests/security_grants.sql` setelah 0024, dan uji manual satu penjualan, satu stok masuk, satu pembatalan faktur pada data uji.
 5. Perbarui `supabase/baseline/production_reference.txt` (`applied_through` dan hash) setelah penerapan.
 
 ### 4. Pemulihan bila migrasi gagal
 - Postgres menjalankan DDL secara transaksional: migrasi yang gagal di tengah **tidak** meninggalkan perubahan parsial (diuji: `scripts/db-test.sh recovery`). Bila memakai SQL editor, bungkus dalam `begin; ... commit;`.
-- Bila migrasi berhasil tetapi menimbulkan masalah: gunakan migrasi perbaikan maju (roll-forward). Untuk 0023 pemulihan cepat: `drop trigger inventory_movements_guard on inventory_movements;` memulihkan perilaku lama (fungsi lama tetap kompatibel); untuk 0024: `grant select, insert, update, delete on all tables in schema public to anon;` dan `grant insert, update, delete on audit_logs to authenticated;`. Keduanya hanya dilakukan dengan persetujuan.
+- Bila migrasi berhasil tetapi menimbulkan masalah: gunakan migrasi perbaikan maju (roll-forward). Untuk 0023 pemulihan cepat: `drop trigger inventory_movements_guard on inventory_movements;` memulihkan perilaku lama (fungsi lama tetap kompatibel); untuk 0025: pulihkan tiga trigger/kebijakan lama (`drop trigger trg_business_settings_lock on business_settings;`, kebijakan `accounts_ins/accounts_upd` ke peran lama, fungsi `guard_journal_*` versi 0010) hanya dengan persetujuan; untuk 0024: `grant select, insert, update, delete on all tables in schema public to anon;` dan `grant insert, update, delete on audit_logs to authenticated;`. Keduanya hanya dilakukan dengan persetujuan.
 - Kerusakan data: pulihkan dari backup Supabase (PITR) ke project baru, lalu bandingkan.
 
 ## Verifikasi skema (baseline)
