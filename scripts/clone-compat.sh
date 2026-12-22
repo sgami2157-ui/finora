@@ -15,7 +15,7 @@ case "$DB" in finora_restore*) ;; *) die "nama DB harus berawalan finora_restore
 case "${PGHOST:-}" in *supabase*|*pooler*|*amazonaws*) die "PGHOST menunjuk layanan terkelola ($PGHOST); hanya server lokal/terisolasi";; esac
 psql -X -q -d "$DB" -Atc "select 1 from pg_class where relname='journal_entries'" | grep -q 1 || die "DB $DB tidak berisi skema FINORA (backup belum dipulihkan?)"
 OUT="docs/reports/clone-compat-$DB.md"; mkdir -p docs/reports; TMP=$(mktemp -d)
-snap() { psql -X -q -At -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/clone_snapshot.sql > "$1" || die "snapshot gagal"; [ "$(wc -l < "$1")" -ge 20 ] || die "snapshot tidak lengkap"; }
+snap() { psql -X -q -At -v ON_ERROR_STOP=1 -d "$DB" -f supabase/clone/clone_snapshot.sql > "$1" || die "snapshot gagal"; [ "$(wc -l < "$1")" -ge 20 ] || die "snapshot tidak lengkap"; }
 checks() { psql -X -q -At -F '|' -v ON_ERROR_STOP=1 -d "$DB" -f supabase/tests/post_upgrade_checks.sql || die "pemeriksaan integritas gagal"; }
 applied() { psql -X -q -At -d "$DB" -c "select 1 from pg_proc where proname='guard_movement_write'" | grep -q 1; }
 [ "${1:-}" = run ] || die "pemakaian: clone-compat.sh run"

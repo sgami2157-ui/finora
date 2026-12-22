@@ -6,7 +6,7 @@
 - **0025 hak akses minimal:** jurnal manual hanya owner/admin/accountant (S-6, juga menutup INSERT/UPDATE langsung ke tabel jurnal); akun hanya owner/admin/accountant (S-5); `business_settings.locked_until` hanya lewat `close_month`/`close_year`/`reopen_period` (S-10); `adjust_stock` accountant+; tabel `stock_adjustment_requests` + RPC `request_stock_adjustment`/`review_stock_adjustment`.
 - **0024:** ditambah pencabutan TRUNCATE/TRIGGER/REFERENCES dari anon/authenticated.
 - UI Produk: staf mengirim permintaan penyesuaian; panel persetujuan untuk owner/admin/akuntan.
-- Tes baru: `adversarial_guards.sql`, `role_matrix.sql` diperluas (61 pemeriksaan, dibuktikan dengan mutasi), `clone_snapshot.sql`; skrip `scripts/clone-compat.sh`; CI hanya `npm ci`; workflow `Buat lockfile`.
+- Tes baru: `adversarial_guards.sql`, `role_matrix.sql` diperluas (61 pemeriksaan, dibuktikan dengan mutasi), `supabase/clone/clone_snapshot.sql`; skrip `scripts/clone-compat.sh`; CI hanya `npm ci`; workflow `Buat lockfile`.
 
 Belum diterapkan ke produksi dan belum dideploy. Migrasi baru: 0023 (penjaga `inventory_movements`), 0024 (pengerasan hak akses). Migrasi 0020 dan 0022 diganti no-op (isi asli diarsipkan di `supabase/data-fixes/`). Baru: `scripts/db-test.sh` (bangun dari kosong, tes SQL, pemulihan, baseline vs produksi, upgrade), baseline skema, CI (`.github/workflows/ci.yml`), ESLint, tes `inventory_movement_guard`, `role_matrix`, `security_grants`; perbaikan dua tes SQL basi (`rls_test`, `period_closing`); dokumentasi diperbarui. Versi aplikasi tetap 3.6.2.
 
