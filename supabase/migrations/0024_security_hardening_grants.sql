@@ -12,3 +12,8 @@ alter default privileges in schema public revoke all on tables from anon;
 -- 3) audit_logs hanya ditulis oleh trigger write_audit (SECURITY DEFINER, tidak terpengaruh) dan dibaca klien. Hak tulis authenticated dicabut
 --    agar log audit append-only juga pada tingkat hak akses, bukan hanya karena tidak ada kebijakan RLS.
 revoke insert, update, delete on audit_logs from authenticated;
+-- 4) TRUNCATE melewati RLS dan seluruh trigger baris (termasuk penjaga jurnal/stok). Produksi (dibaca 2026-12-22): authenticated dan anon memiliki
+--    TRUNCATE pada 25 dari 26 tabel. PostgREST tidak mengekspos TRUNCATE, jadi tidak terjangkau lewat API, tetapi hak ini tidak dipakai aplikasi.
+--    TRIGGER dan REFERENCES juga tidak diperlukan peran klien. service_role/postgres tidak terpengaruh.
+revoke truncate, references, trigger on all tables in schema public from anon, authenticated;
+alter default privileges in schema public revoke truncate, references, trigger on tables from anon, authenticated;

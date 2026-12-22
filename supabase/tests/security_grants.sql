@@ -30,6 +30,11 @@ begin
     where ns.nspname = 'public' and c.relkind = 'r' and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('anon', c.oid, 'insert') or has_table_privilege('anon', c.oid, 'update') or has_table_privilege('anon', c.oid, 'delete'));
   if n <> 0 then raise exception 'GAGAL: anon punya hak tabel pada: %', l; end if;
 
+  -- 6. TRUNCATE/TRIGGER/REFERENCES tidak dimiliki anon maupun authenticated (TRUNCATE melewati RLS dan trigger penjaga)
+  select count(*), string_agg(c.relname, ',') into n, l from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
+    where ns.nspname = 'public' and c.relkind = 'r' and exists (select 1 from unnest(array['anon','authenticated']) r, unnest(array['truncate','trigger','references']) pv where has_table_privilege(r, c.oid, pv));
+  if n <> 0 then raise exception 'GAGAL: TRUNCATE/TRIGGER/REFERENCES masih dimiliki klien pada: %', l; end if;
+
   raise exception 'ROLLBACK_OK anon tanpa EXECUTE di public, SECURITY DEFINER hanya daftar sengaja, search_path tetap di semua fungsi, RLS aktif di semua tabel, anon tanpa hak tabel';
 end $$;
 rollback;
