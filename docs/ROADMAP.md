@@ -1,56 +1,30 @@
-# FINORA — Status Roadmap
+# Status fitur dan rencana
 
-Legenda: ✅ selesai dan terverifikasi · 🟡 ada, verifikasi terbatas · ⬜ belum ada
+Legenda: ✅ ada dan teruji (tes yang dijalankan) · 🟡 ada, belum terverifikasi penuh · ◐ sebagian · ⬜ belum ada
 
-## Migrasi database (urut)
-| # | Isi |
-|---|---|
-| 0001–0004 | Skema, fungsi & trigger jurnal, RLS, hardening keamanan |
-| 0005 | Modul: create_cash_account, create_invoice (+bayar tunai), monthly_summary |
-| 0006 | Persediaan: guard_stock_write, create_product, stock_in, create_sale, adjust_stock (HPP rata-rata tertimbang) |
-| 0007 | period_summary (dashboard, filter harian/mingguan/bulanan/tahunan) |
-| 0008 | products.min_stock |
-| 0009 | cashflow_report (arus kas metode langsung) |
-| 0010 | **Penjaga integritas**: faktur/pembayaran hanya berubah lewat create_invoice/record_payment |
-| 0011 | Optimasi RLS (initplan), pecah kebijakan ganda business_members, indeks FK |
-| 0012 | ledger_report (buku besar + saldo berjalan) |
-| 0013 | push_subscriptions, backup_auto |
-| 0014 | record_owner_equity (setor modal / prive) |
-| 0015 | period_closings, close_month, close_year, reopen_period, pnl_net; laporan rentang mengecualikan jurnal penutup |
+## Sudah ada
+| Area | Status | Bukti |
+|---|---|---|
+| Jurnal double-entry, posting, penjaga, pembalikan | ✅ | `rls_test.sql`, `void_invoice.sql`, `accounting.test.ts` |
+| Batalkan faktur (rantai pembalikan, stok kembali) | ✅ DB / 🟡 UI | `void_invoice.sql`; tombol belum dicoba dengan login nyata |
+| Penjualan banyak produk + HPP otomatis, stok masuk, penyesuaian | ✅ | `stock_integrity.sql`, `inventory_movement_guard.sql` |
+| Penjaga pergerakan stok (0023) | ✅ pada DB uji / belum diterapkan ke produksi | `inventory_movement_guard.sql` (dibuktikan gagal tanpa trigger) |
+| Arus kas, buku besar, neraca saldo, laba rugi, neraca | ✅ | `cashflow_reconciles.sql`, `ledger_reconciles.sql`, `period.test.ts` |
+| Filter laporan harian/bulanan/rentang + laba kumulatif | ✅ logika / 🟡 tampilan | `period.test.ts` |
+| Penutupan bulan/tahun, kunci periode, buka kembali | ✅ | `period_closing.sql` |
+| Setoran modal / prive | ✅ | `owner_equity.sql` |
+| Rekonsiliasi bank (impor CSV) | ✅ DB / 🟡 format CSV bank nyata | `bank_reconciliation.sql`, `bankcsv.test.ts` |
+| Kas & bank, pembelian, biaya, piutang/utang, pelanggan/pemasok | 🟡 | RPC diuji; UI tanpa tes e2e |
+| Resep F&B (saran takaran, hitung biaya) | ◐ | `fnb_recipes.sql`; tidak memotong stok, tidak membentuk HPP |
+| Log audit, 2FA TOTP, IdleGuard, push, PWA/APK, backup Google Drive | 🟡 | belum ada tes otomatis |
+| Tema terang/gelap, UI responsif | 🟡 | diverifikasi lewat mockup/tangkapan layar |
+| Matriks peran | ✅ (perilaku terdokumentasi) | `role_matrix.sql`; beberapa perilaku perlu keputusan (`docs/SECURITY.md`) |
 
-Tes database rollback-only: `supabase/tests/` (lihat README di sana). Tes logika murni: `npm test` (18 tes lulus).
+## Migrasi
+Lihat tabel di `docs/DATABASE.md` (0001–0022 di produksi; 0023–0024 siap, belum diterapkan).
 
-## Phase 1 — Audit
-- ✅ RLS aktif di 22/22 tabel, kebijakan berbasis peran (owner/admin/accountant/staff/viewer).
-- ✅ Temuan & perbaikan: staf dapat mengubah invoices.paid/total atau menyisipkan payments langsung → ditutup (0010, diuji).
-- 🟡 `npm install/build` tidak dapat dijalankan di sandbox (tanpa jaringan); build diverifikasi oleh Vercel pada setiap push, tipe diperiksa dengan stub.
-- ⬜ Leaked-password protection (Auth) dimatikan: harus diaktifkan pemilik di dashboard Supabase (Auth → Password security).
-- ℹ️ `create_business` dan `is_member` (SECURITY DEFINER) sengaja dapat dipanggil pengguna login: onboarding dan evaluasi RLS.
+## Phase 0 (Engineering & Database Safety) — status
+Lihat laporan Phase 0 dan `CHANGELOG.md` (Belum dirilis). Item yang masih BLOCKED/NOT VERIFIED: CI belum dijalankan di GitHub, lockfile belum ada, lint/typecheck/build belum dijalankan di sandbox (tanpa jaringan), 0023–0024 belum diterapkan ke produksi.
 
-## Phase 2 — Modul bisnis
-✅ Kas & Bank · Penjualan · Pembelian · Biaya · Piutang · Utang · Produk & Persediaan (stok minimum) · Pelanggan & Pemasok · Laporan · Dokumen · Detail faktur.
-Semua transaksi menghasilkan jurnal otomatis lewat fungsi database.
-
-## Phase 3 — Akuntansi lanjutan
-- ✅ Rata-rata tertimbang · pembayaran sebagian · arus kas · buku besar (cocok dengan account_balances, diuji) · validasi laporan (neraca seimbang, selisih arus kas).
-- ⬜ FIFO · rekonsiliasi bank · retur penjualan/pembelian · konfigurasi pajak.
-- ✅ Penutupan periode: kunci bulanan + jurnal penutup tahunan ke Laba Ditahan + buka kembali berjejak (halaman /closing).
-
-## Phase 4 — Analisis (AI dinonaktifkan)
-- ⏸ AI dinonaktifkan atas permintaan pemilik (biaya). Diganti halaman Analisis Bisnis berbasis aturan: rasio margin, tren 6 bulan, umur piutang/utang, biaya terbesar, margin produk.
-- ⬜ Prakiraan arus kas, deteksi pengeluaran tidak wajar berbasis model.
-
-## Phase 5 — Pengalaman produk
-- ✅ Dashboard responsif, navigasi mobile, loading (skeleton + loader FINORA), pencarian/filter transaksi, CSV (saldo akun), cetak/PDF A4 (faktur, laporan, buku besar), PWA manifest.
-- ⬜ Tema terang · ekspor Excel · notifikasi/pengingat jatuh tempo (lonceng baru menampilkan ringkasan).
-
-## Phase 6 — Produksi
-- ✅ RLS, penjaga integritas, indeks.
-- ⬜ Backup/restore terjadwal · pemantauan error · manajemen pengguna/peran di UI · tes end-to-end dengan login.
-
-## Patch keamanan (0016)
-- Migrasi 0016: `account_balances` kembali ber-`search_path` tetap; 13 indeks untuk foreign key.
-- Header: HSTS, Permissions-Policy, COOP, CSP dasar (frame-ancestors/base-uri/form-action/object-src), `no-store` untuk /api/*.
-- 2FA TOTP opsional (Pengaturan → Keamanan akun); sesi aal1 ditolak middleware bila akun punya faktor terverifikasi.
-- "Keluar dari semua perangkat", kebijakan kata sandi (≥10 karakter, huruf besar/kecil/angka), halaman Log Aktivitas (owner/admin).
-- Manual: aktifkan Leaked Password Protection di dashboard Supabase (Auth → Password security).
+## Belum dikerjakan (fase berikutnya, menunggu persetujuan)
+Stok bahan baku dan penjualan berbasis resep, waste, konsumsi karyawan, kasbon, opname terstruktur, rekonsiliasi laci kas, laporan selisih buku besar vs stok, retur, pajak, FIFO, UI peran, tes e2e, region fungsi `sin1`, migrasi halaman CSS lama ke Tailwind.

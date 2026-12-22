@@ -79,6 +79,7 @@ begin
   insert into m select 'accountant', 'reopen_period', 'tolak', pg_temp.try(acc, format('select reopen_period(%L, date ''2020-01-31'', ''x'')', b));
 
   insert into m select 'admin', 'void_invoice', 'ok', pg_temp.try(adm, format('select void_invoice(%L, ''uji admin'', null)', inv_adm));
+  insert into m select 'admin', 'ubah locked_until langsung [KEPUTUSAN RISIKO: melewati reopen_period dan riwayat penutupan]', 'ok', pg_temp.try(adm, format('update business_settings set locked_until = date ''2020-01-31'' where business_id = %L', b));
   insert into m select 'admin', 'reopen_period [hanya owner]', 'tolak', pg_temp.try(adm, format('select reopen_period(%L, date ''2020-01-31'', ''x'')', b));
   insert into m select 'admin', 'ubah business_members (hanya owner)', 'tolak', pg_temp.try(adm, format('update business_members set role = ''owner'' where user_id = %L', stf));
 

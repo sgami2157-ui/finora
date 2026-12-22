@@ -1,5 +1,8 @@
 # Catatan rilis FINORA
 
+## Belum dirilis — Phase 0: Engineering & Database Safety (22 Des 2026, branch `phase0-safety`)
+Belum diterapkan ke produksi dan belum dideploy. Migrasi baru: 0023 (penjaga `inventory_movements`), 0024 (pengerasan hak akses). Migrasi 0020 dan 0022 diganti no-op (isi asli diarsipkan di `supabase/data-fixes/`). Baru: `scripts/db-test.sh` (bangun dari kosong, tes SQL, pemulihan, baseline vs produksi, upgrade), baseline skema, CI (`.github/workflows/ci.yml`), ESLint, tes `inventory_movement_guard`, `role_matrix`, `security_grants`; perbaikan dua tes SQL basi (`rls_test`, `period_closing`); dokumentasi diperbarui. Versi aplikasi tetap 3.6.2.
+
 ## 3.6.2 — 2026-12-20
 Laporan Keuangan: baris laba sebelum periode dan laba kumulatif agar Laba Rugi (periode) dapat direkonsiliasi dengan Neraca/Neraca Saldo (akumulasi).
 
