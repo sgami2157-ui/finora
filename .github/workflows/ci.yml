@@ -1,0 +1,67 @@
+name: CI
+# Gerbang mutu: pemasangan dependensi, tes logika, typecheck, lint, build, dan tes database terisolasi.
+# TIDAK PERNAH menyentuh database produksi: tes DB memakai Postgres sementara (service container) dengan stub Supabase.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Tes, typecheck, lint, build
+    runs-on: ubuntu-latest
+    env:
+      # Nilai placeholder non-rahasia agar build tidak memerlukan kredensial; build tidak menghubungi Supabase.
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+      NEXT_PUBLIC_APP_NAME: FINORA
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Pasang dependensi (lockfile)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "::warning title=Lockfile belum ada::package-lock.json tidak ditemukan; memakai 'npm install' (tidak reprodusibel). Jalankan 'npm install' di komputer Anda dan commit package-lock.json."
+            npm install --no-audit --no-fund
+          fi
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+
+  database:
+    name: Tes database terisolasi
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bangun dari migrasi, tes SQL, pemulihan, baseline vs produksi, upgrade
+        run: bash scripts/db-test.sh all

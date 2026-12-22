@@ -70,7 +70,7 @@ baseline() { # bangun DB kosong sampai migrasi yang sudah diterapkan di produksi
   FINORA_TEST_DB="${DB}_base" FINORA_MIGRATE_UPTO="$upto" "$0" build >/dev/null || die "build baseline gagal"
   got=$(psql -X -At -d "${DB}_base" -f supabase/baseline/schema_signature_summary.sql)
   want=$(grep -v '^#' "$ref")
-  if [ "$got" = "$want" ]; then echo "  LULUS  skema hasil migrasi 0001..$upto identik dengan referensi produksi (8 bagian)"; else
+  if [ "$got" = "$want" ]; then echo "  LULUS  skema hasil migrasi 0001..$upto identik dengan referensi produksi (9 bagian)"; else
     echo "  GAGAL  skema berbeda dari referensi produksi:"; diff <(echo "$want") <(echo "$got") | sed 's/^/        /'; return 1; fi
 }
 
