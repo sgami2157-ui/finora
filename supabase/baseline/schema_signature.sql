@@ -16,14 +16,17 @@ union all select '## policies'
 union all select 'P ' || tablename || ' ' || policyname || ' ' || cmd || ' q=' || coalesce(qual, '-') || ' wc=' || coalesce(with_check, '-')
   from pg_policies where schemaname = 'public'
 union all select '## triggers'
-union all select 'G ' || c.relname || ' ' || t.tgname || ' en=' || t.tgenabled || ' ' || pg_get_triggerdef(t.oid)
+union all select 'G ' || c.relname || ' ' || t.tgname || ' en=' || t.tgenabled::text || ' ' || pg_get_triggerdef(t.oid)
   from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and not t.tgisinternal
 union all select '## functions'
 union all select 'F ' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ') sec=' || case when p.prosecdef then 'definer' else 'invoker' end
   || ' cfg=' || coalesce(array_to_string(p.proconfig, ','), '-')
   || ' anon=' || has_function_privilege('anon', p.oid, 'execute') || ' auth=' || has_function_privilege('authenticated', p.oid, 'execute')
   || ' md5=' || md5(regexp_replace(regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), '\s+', ' ', 'g'))
-  from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f'
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
+union all select 'A ' || c.relname || ' anon=' || concat_ws('', case when has_table_privilege('anon', c.oid, 'select') then 's' end, case when has_table_privilege('anon', c.oid, 'insert') then 'i' end, case when has_table_privilege('anon', c.oid, 'update') then 'u' end, case when has_table_privilege('anon', c.oid, 'delete') then 'd' end)
+  || ' auth=' || concat_ws('', case when has_table_privilege('authenticated', c.oid, 'select') then 's' end, case when has_table_privilege('authenticated', c.oid, 'insert') then 'i' end, case when has_table_privilege('authenticated', c.oid, 'update') then 'u' end, case when has_table_privilege('authenticated', c.oid, 'delete') then 'd' end)
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r'
 union all select '## enums'
 union all select 'E ' || t.typname || ' ' || string_agg(e.enumlabel, ',' order by e.enumsortorder)
   from pg_type t join pg_enum e on e.enumtypid = t.oid join pg_namespace n on n.oid = t.typnamespace where n.nspname = 'public' group by t.typname

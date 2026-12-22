@@ -16,5 +16,6 @@ alter table storage.objects enable row level security;
 create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
   select string_to_array(name, '/') $$;
 grant usage on schema public, auth, storage to anon, authenticated;
-alter default privileges in schema public grant all on tables to authenticated;
+-- Supabase memberi anon dan authenticated hak penuh pada tabel/fungsi baru di public (RLS yang membatasi). Stub meniru agar tes keamanan bermakna.
+alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on functions to authenticated;
