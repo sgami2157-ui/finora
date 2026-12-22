@@ -76,8 +76,8 @@ begin
 
   -- Token integrasi tidak terbaca oleh klien
   begin
-    perform 1 from integrations;
-    assert false, 'Klien dapat membaca tabel integrations';
+    perform encrypted_refresh_token from integrations;
+    assert false, 'Klien dapat membaca token Google Drive (integrations.encrypted_refresh_token)';
   exception when insufficient_privilege then null;
   end;
 

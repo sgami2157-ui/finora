@@ -20,13 +20,13 @@ begin
   perform create_journal_entry(b, 'T-3', '2024-10-10', 'uji prive', 'general', jsonb_build_array(jsonb_build_object('account_id', prv, 'debit', 100000, 'credit', 0), jsonb_build_object('account_id', ca, 'debit', 0, 'credit', 100000)));
 
   -- bulan berjalan tidak boleh ditutup
-  begin perform close_month(date_trunc('month', current_date)::date); raise exception 'GAGAL: bulan berjalan bisa ditutup'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
+  begin perform close_month(b, date_trunc('month', jakarta_today())::date); raise exception 'GAGAL: bulan berjalan bisa ditutup'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
   -- tutup Juni 2024 -> posting Juni ditolak, Juli boleh
-  perform close_month('2024-06-01');
+  perform close_month(b, '2024-06-01');
   begin perform create_journal_entry(b, 'T-4', '2024-06-15', 'harus ditolak', 'general', jsonb_build_array(jsonb_build_object('account_id', ca, 'debit', 1, 'credit', 0), jsonb_build_object('account_id', rev, 'debit', 0, 'credit', 1))); raise exception 'GAGAL: posting ke periode terkunci diterima'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
   perform create_journal_entry(b, 'T-5', '2024-07-05', 'boleh', 'general', jsonb_build_array(jsonb_build_object('account_id', ca, 'debit', 1, 'credit', 0), jsonb_build_object('account_id', rev, 'debit', 0, 'credit', 1)));
   -- menutup ulang bulan yang sama ditolak
-  begin perform close_month('2024-05-01'); raise exception 'GAGAL: menutup bulan yang sudah terkunci diterima'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
+  begin perform close_month(b, '2024-05-01'); raise exception 'GAGAL: menutup bulan yang sudah terkunci diterima'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
 
   -- tutup tahun 2024
   perform close_year(b, 2024);
@@ -50,7 +50,7 @@ begin
   -- tahun yang sama tidak bisa ditutup dua kali; posting ke 2024 ditolak; tahun berjalan tidak bisa ditutup
   begin perform close_year(b, 2024); raise exception 'GAGAL: tutup tahun ganda diterima'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
   begin perform create_journal_entry(b, 'T-6', '2024-12-20', 'harus ditolak', 'general', jsonb_build_array(jsonb_build_object('account_id', ca, 'debit', 1, 'credit', 0), jsonb_build_object('account_id', rev, 'debit', 0, 'credit', 1))); raise exception 'GAGAL: posting ke tahun tertutup diterima'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
-  begin perform close_year(b, extract(year from current_date)::int); raise exception 'GAGAL: tahun berjalan bisa ditutup'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
+  begin perform close_year(b, extract(year from jakarta_today())::int); raise exception 'GAGAL: tahun berjalan bisa ditutup'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
   -- buka kembali tanpa alasan ditolak; dengan alasan -> jurnal penutup dibalik, laba rugi kumulatif kembali
   begin perform reopen_period(b, '2023-12-31', ''); raise exception 'GAGAL: buka kembali tanpa alasan diterima'; exception when others then if sqlerrm like 'GAGAL%' then raise; end if; end;
   perform reopen_period(b, '2023-12-31', 'uji koreksi tahun 2024');
