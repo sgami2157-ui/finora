@@ -24,3 +24,17 @@ Tes pada DB lokal sintetis (`scripts/db-test.sh all`) adalah bukti logika migras
    - **Staff:** stok masuk, penjualan (jurnal otomatis tercipta), pembayaran, kirim permintaan opname (stok tidak berubah); jurnal manual, ubah akun, tambah rekening, adjust_stock langsung, setujui permintaan: semua ditolak dengan pesan jelas.
    - **Rekonsiliasi:** neraca saldo seimbang, laba rugi cocok dengan jurnal, `post_upgrade_checks.sql` semua 0/false.
 4. Hasil dicatat di PR; tidak ada deploy produksi sebelum persetujuan eksplisit.
+
+## Hasil verifikasi staging (2026-12-24)
+
+Proyek staging terpisah dari produksi: `finora-staging`, ref `gdgldhfklihngxkzukob` (ap-southeast-1). Tanpa data pengguna.
+
+| Langkah | Hasil |
+|---|---|
+| Migrasi 0001–0022 diterapkan (digabung per kelompok) | Selesai. Untuk 0019+0021 hanya `void_invoice` versi 0021 yang diterapkan karena menggantikan versi 0019 (kondisi akhir sama). |
+| Tanda tangan skema pra-0023 vs `production_reference.txt` | 9 dari 9 bagian cocok (A26 C306 E6 F50 G30 I81 K138 P79 T26) |
+| 0023, 0024, 0025 diterapkan | Selesai |
+| Tanda tangan skema pasca-0025 vs DB uji lokal | 9 dari 9 bagian cocok (A27 C319 E6 F56 G34 I83 K144 P82 T27) |
+| `role_matrix.sql` (61 pemeriksaan) di staging, satu transaksi di-rollback | Lulus (`ROLLBACK_OK`); sesudahnya staging kosong (0 user, 0 bisnis) |
+
+Batas verifikasi: peran disimulasikan lewat klaim JWT di SQL, bukan login nyata. Alur UI/login/browser belum diuji.
