@@ -1,0 +1,12 @@
+# Referensi skema produksi (project ukhbdpuhotrvcllgqlbn), diambil 2026-12-22 SECARA HANYA-BACA dengan schema_signature_summary.sql.
+# applied_through=0022   (migrasi 0023+ belum diterapkan ke produksi; perbarui berkas ini SETELAH pemilik menerapkannya)
+# Format: kind|jumlah|hash   (A hak tabel anon/authenticated, T tabel, C kolom, K constraint, I indeks, P policy, G trigger, F fungsi, E enum)
+A|26|3f27c296bc1c1f1f22611b96d7c61e24
+C|306|0cfb1a65513c1df2b0b15ae54ac4527a
+E|6|ac578decd2a42401c806bf1f40f95ac2
+F|50|61d4e2dc7e029a24a70f1fc7ba12880c
+G|30|2a5fee76e164cb97c0f2889dc2d613b6
+I|81|27fd9e2ba68a61a886defbaf69a6f200
+K|138|da0b52a8fa419a11b3ee30cef3ea9667
+P|79|c29107f2cf1c1e1d87741bc3518a37ac
+T|26|dd0968922fac2e91470cf3f305a20c65

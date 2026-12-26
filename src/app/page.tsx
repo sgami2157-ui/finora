@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon, Logo, type IconName } from "@/components/Icon";
 import ThemeToggle from "@/components/ThemeToggle";
 import LandingDemo from "@/components/LandingDemo";
@@ -55,7 +56,7 @@ export default function Home() {
     <div className="lp">
       <header className="lp-nav">
         <div className="lp-nav-in">
-          <a href="/" aria-label="FINORA"><Logo size={34} /></a>
+          <Link href="/" aria-label="FINORA"><Logo size={34} /></Link>
           <nav className="lp-links" aria-label="Navigasi utama">
             <a href="#coba">Coba simulasi</a><a href="#fitur">Fitur</a><a href="#cara-kerja">Cara kerja</a><a href="#keamanan">Keamanan</a>
           </nav>

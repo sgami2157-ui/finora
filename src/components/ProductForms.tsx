@@ -98,7 +98,7 @@ function StockIn({ businessId, products, cashAccounts }: { businessId: string; p
   );
 }
 
-function Adjust({ businessId, products }: { businessId: string; products: Prod[] }) {
+function Adjust({ businessId, products, canPost }: { businessId: string; products: Prod[]; canPost: boolean }) {
   const router = useRouter();
   const [product, setProduct] = useState(products[0]?.id ?? ""); const [count, setCount] = useState(""); const [cost, setCost] = useState("");
   const [date, setDate] = useState(todayJakarta()); const [reason, setReason] = useState("");
@@ -110,12 +110,16 @@ function Adjust({ businessId, products }: { businessId: string; products: Prod[]
     e.preventDefault(); setError(null); setOk(null);
     if (n == null || n < 0) return setError("Isi jumlah stok hasil hitung fisik.");
     setBusy(true);
-    const { error: err } = await supabaseBrowser().rpc("adjust_stock", {
-      p_business: businessId, p_product: product, p_new_qty: n, p_unit_cost: grows && Number(cost) > 0 ? Number(cost) : null, p_date: date, p_reason: reason || null,
-    });
+    const args = { p_business: businessId, p_product: product, p_unit_cost: grows && Number(cost) > 0 ? Number(cost) : null, p_date: date, p_reason: reason || null };
+    // Pemilik/admin/akuntan memposting langsung; staf hanya mengajukan permintaan yang diperiksa dulu (peran dijaga di database).
+    const { error: err } = canPost
+      ? await supabaseBrowser().rpc("adjust_stock", { ...args, p_new_qty: n })
+      : await supabaseBrowser().rpc("request_stock_adjustment", { ...args, p_counted_qty: n });
     setBusy(false);
     if (err) return setError(friendlyError(err.message));
-    toast("Stok disesuaikan."); setOk("Stok disesuaikan dan selisihnya dicatat."); setCount(""); setCost(""); setReason(""); router.refresh();
+    if (canPost) { toast("Stok disesuaikan."); setOk("Stok disesuaikan dan selisihnya dicatat."); }
+    else { toast("Permintaan terkirim."); setOk("Permintaan penyesuaian terkirim. Stok berubah setelah disetujui pemilik, admin, atau akuntan."); }
+    setCount(""); setCost(""); setReason(""); router.refresh();
   }
   return (
     <form onSubmit={submit} className="form">
@@ -133,12 +137,12 @@ function Adjust({ businessId, products }: { businessId: string; products: Prod[]
         <label className="field"><span>Alasan (opsional)</span><input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={120} placeholder="Mis. rusak, hilang" /></label>
       </div>
       <Msg error={error} ok={ok} />
-      <button className="primary lg" aria-busy={busy} disabled={busy || n == null}>{busy ? "Menyimpan…" : "Simpan penyesuaian"}</button>
+      <button className="primary lg" aria-busy={busy} disabled={busy || n == null}>{busy ? "Menyimpan…" : canPost ? "Simpan penyesuaian" : "Kirim permintaan"}</button>
     </form>
   );
 }
 
-export function ProductActions({ businessId, products, cashAccounts }: { businessId: string; products: Prod[]; cashAccounts: Cash[] }) {
+export function ProductActions({ businessId, products, cashAccounts, canPostAdjustment = false }: { businessId: string; products: Prod[]; cashAccounts: Cash[]; canPostAdjustment?: boolean }) {
   const [tab, setTab] = useState<"new" | "in" | "adj">(products.length === 0 ? "new" : "in");
   const has = products.length > 0;
   return (
@@ -150,7 +154,7 @@ export function ProductActions({ businessId, products, cashAccounts }: { busines
       </div>
       {tab === "new" && <NewProduct businessId={businessId} />}
       {tab === "in" && has && <StockIn businessId={businessId} products={products} cashAccounts={cashAccounts} />}
-      {tab === "adj" && has && <Adjust businessId={businessId} products={products} />}
+      {tab === "adj" && has && <Adjust businessId={businessId} products={products} canPost={canPostAdjustment} />}
     </div>
   );
 }
@@ -196,6 +200,35 @@ export function ProductRowActions({ id, name, price, minStock }: { id: string; n
       <button type="button" className="ghost sm" onClick={archive} aria-busy={busy} disabled={busy}>Sembunyikan</button>
       {error && <small className="neg">{error}</small>}
       {dialog}
+    </div>
+  );
+}
+
+export type StockRequest = { id: string; product_name: string; counted_qty: number; current_qty: number; count_date: string; reason: string | null };
+
+/** Daftar permintaan penyesuaian stok yang menunggu; hanya pemilik/admin/akuntan yang dapat menyetujui atau menolak. */
+export function StockRequests({ requests, canReview }: { requests: StockRequest[]; canReview: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null); const [error, setError] = useState<string | null>(null);
+  async function act(id: string, approve: boolean) {
+    setBusy(id); setError(null);
+    const { error: err } = await supabaseBrowser().rpc("review_stock_adjustment", { p_request: id, p_approve: approve, p_note: null });
+    setBusy(null);
+    if (err) return setError(friendlyError(err.message));
+    toast(approve ? "Penyesuaian disetujui dan dicatat." : "Permintaan ditolak."); router.refresh();
+  }
+  if (requests.length === 0) return <small className="hint">Tidak ada permintaan penyesuaian yang menunggu.</small>;
+  return (
+    <div className="form">
+      {requests.map((r) => (
+        <div key={r.id} className="row">
+          <div><strong>{r.product_name}</strong><small className="sub">Tercatat {qtyFmt(r.current_qty)} → hasil hitung {qtyFmt(r.counted_qty)} · {r.count_date}{r.reason ? ` · ${r.reason}` : ""}</small></div>
+          {canReview
+            ? <div><button className="primary" disabled={busy === r.id} onClick={() => act(r.id, true)}>Setujui</button> <button disabled={busy === r.id} onClick={() => act(r.id, false)}>Tolak</button></div>
+            : <small className="hint">Menunggu persetujuan</small>}
+        </div>
+      ))}
+      {error && <div className="alert err" role="alert">{error}</div>}
     </div>
   );
 }

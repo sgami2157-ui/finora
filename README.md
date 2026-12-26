@@ -1,46 +1,39 @@
-# FINORA — Business Accounting & Financial Intelligence
+# FINORA — Akuntansi double-entry untuk UMKM
 
-Aplikasi akuntansi double-entry untuk UMKM (Next.js + Supabase + Vercel). **Versi 0.1 = fondasi**, bukan produk lengkap — lihat status jujur di bawah.
+Aplikasi web berbahasa Indonesia (IDR, zona waktu Asia/Jakarta) untuk pembukuan UMKM. Next.js 15 (App Router, React 19, TypeScript strict) + Supabase (Auth, Postgres, RLS) + Vercel. Produksi: https://finora-appfuture.vercel.app
 
-## Status fitur
+Versi saat ini: lihat `package.json` dan `CHANGELOG.md` (3.6.2 di produksi; perubahan Phase 0 berstatus "Belum dirilis").
 
-**Sudah ada dan teruji**
-- Mesin akuntansi TypeScript (`src/lib/accounting`): validasi debit=kredit, posting, pembalikan, neraca saldo, laba rugi, neraca, arus kas (metode langsung, transfer internal dikecualikan, rekonsiliasi ke saldo kas), buku besar, BEP, HPP rata-rata tertimbang & resep. **18 tes lulus** (`npm test`).
-- Skema PostgreSQL, fungsi RPC, RLS, trigger penjaga jurnal (posted tidak bisa diedit/dihapus, jurnal tak seimbang ditolak, periode terkunci), audit log. **Migrasi diterapkan & `supabase/tests/rls_test.sql` lulus di Postgres 16 lokal dengan stub Supabase**; tes terbukti gagal bila penjaga/RLS dimatikan.
+## Yang ada (ringkas; rincian dan status verifikasi di `docs/ROADMAP.md`)
+Jurnal double-entry (draft → posted → reversed, tidak dapat diubah setelah posted), kas & bank, penjualan (banyak produk, HPP otomatis), pembelian, biaya, piutang/utang, pembayaran, persediaan dengan HPP rata-rata tertimbang, resep F&B (hanya perhitungan biaya), laporan (laba rugi, neraca, neraca saldo, arus kas, buku besar) dengan filter harian/bulanan/rentang, penutupan bulan/tahun dan kunci periode, setoran modal/prive, rekonsiliasi bank (impor CSV), Batalkan faktur, log audit, 2FA TOTP opsional, backup ke Google Drive (belum diverifikasi dengan akun nyata), PWA dan pembungkus Android.
 
-**Sudah ditulis tetapi BELUM dijalankan/diuji** (tidak ada akses jaringan saat pembuatan)
-- Aplikasi Next.js: login, daftar, pemulihan sandi, buat bisnis, dashboard (dari data jurnal), jurnal (buat/posting/balik), laporan (laba rugi, neraca, neraca saldo), pengaturan.
-- OAuth Google Drive server-side.
-- `npm install`, `npm run build`, `tsc` **belum pernah dijalankan** — kemungkinan ada galat tipe/impor kecil.
-- Migrasi belum diterapkan ke project Supabase sungguhan; belum ada deploy Vercel.
+Belum ada: stok bahan baku dan deduksi berbasis resep, waste, konsumsi karyawan, kasbon, rekonsiliasi laci kas, opname terstruktur, retur, pajak, FIFO, UI manajemen peran, tes end-to-end. Lihat `docs/ROADMAP.md`.
 
-**Belum dibuat**
-Kas & Bank, Penjualan, Pembelian, Piutang/Utang (UI; fungsi DB `record_payment` & `record_transfer` sudah ada), Produk & Persediaan (UI), Biaya, laporan arus kas/buku besar di UI, ekspor PDF/Excel/CSV, manajemen dokumen & upload, backup/restore, UI AI Analyst, FIFO, pajak, mode terang, PWA icon, skeleton loading, rate limiting, Macaly Cloud (lihat `docs/MACALY.md`).
-
-## Menjalankan
+## Menjalankan lokal
+Butuh Node.js >= 22.6 untuk `npm test` (type-stripping bawaan Node); aplikasi sendiri mensyaratkan Node >= 20.
 ```bash
-npm install
-cp .env.example .env.local   # isi nilai Supabase, dll.
-npm test                     # tes mesin akuntansi
+npm install                  # buat dan commit package-lock.json bila belum ada (lihat docs/TESTING.md)
+cp .env.example .env.local   # isi nilai Supabase; JANGAN commit
+npm test                     # 47 tes logika murni
+npm run typecheck && npm run lint && npm run build
 npm run dev
 ```
+Tes database (butuh Postgres 16 lokal, TIDAK PERNAH untuk produksi): `npm run test:db` — lihat `docs/TESTING.md`.
 
-## Database
-1. Buat project Supabase **staging** terlebih dahulu.
-2. Terapkan `supabase/migrations/0001..0005` berurutan (`supabase db push` atau SQL editor).
-3. Jalankan `supabase/tests/rls_test.sql` di staging — harus mencetak `SEMUA TES RLS & JURNAL LULUS`.
-4. Authentication → aktifkan Email; atur Site URL & Redirect URLs ke domain Anda.
-5. Fitur AI dinonaktifkan (biaya langganan). Halaman Analisis Bisnis memakai perhitungan biasa dari data Anda, tanpa layanan eksternal.
+## Dokumentasi
+| Dokumen | Isi |
+|---|---|
+| `docs/ARCHITECTURE.md` | Arsitektur dan aturan integritas yang benar-benar ditegakkan |
+| `docs/DATABASE.md` | Migrasi, urutan, bootstrap, staging, produksi, pemulihan, baseline skema |
+| `docs/TESTING.md` | Tes aplikasi, tes SQL, CI, regresi akuntansi |
+| `docs/SECURITY.md` | Tinjauan keamanan, matriks peran, langkah manual dashboard |
+| `docs/DEPLOYMENT.md` | Variabel lingkungan dan deploy |
+| `docs/ROADMAP.md` | Status fitur sebenarnya dan rencana |
+| `docs/DESIGN_SYSTEM.md`, `docs/GOOGLE_DRIVE.md`, `docs/ANDROID.md`, `docs/MACALY.md` | Topik khusus |
+| `supabase/data-fixes/README.md` | Koreksi data produksi yang sudah diterapkan (bukan migrasi) |
 
-## Deploy Vercel
-1. Push repo ke GitHub, import di Vercel (framework Next.js terdeteksi).
-2. Isi Environment Variables dari `.env.example` (Production & Preview). `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_CLIENT_SECRET`, `TOKEN_ENCRYPTION_KEY` hanya sebagai variabel server.
-3. Pastikan `npm run build` sukses lokal sebelum deploy. Tambahkan custom domain di Vercel → Domains.
-
-## Backup & recovery (sementara)
-Gunakan backup bawaan Supabase / `pg_dump`. Backup ke Google Drive dengan verifikasi checksum belum dibuat (tabel `backup_logs` sudah disiapkan).
-
-## Catatan keamanan
-Jangan commit `.env*`. Jurnal posted bersifat permanen — koreksi lewat pembalikan. Tinjau kebijakan RLS sebelum produksi.
-
-Dokumen: `docs/ARCHITECTURE.md`, `docs/GOOGLE_DRIVE.md`, `docs/MACALY.md`.
+## Aturan penting
+- Jurnal posted permanen; koreksi lewat pembalikan atau Batalkan faktur.
+- Semua operasi uang lewat RPC database atomik; klien tidak menulis tabel keuangan langsung (dijaga trigger).
+- Jangan commit `.env*`, kunci service-role, atau rahasia lain.
+- Koreksi data tidak boleh ditaruh di `supabase/migrations/` (lihat `docs/DATABASE.md`).

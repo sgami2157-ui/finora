@@ -5,6 +5,9 @@ const CSP = ["frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", 
 
 const nextConfig = {
   reactStrictMode: true,
+  // Lint dijalankan sebagai gerbang CI terpisah (npm run lint). Tanpa ini, `next build` akan ikut menjalankan lint begitu ESLint terpasang
+  // dan temuan lint pada kode lama dapat menggagalkan build produksi.
+  eslint: { ignoreDuringBuilds: true },
   poweredByHeader: false,
   env: { NEXT_PUBLIC_BUILD_ID: (process.env.VERCEL_GIT_COMMIT_SHA ?? "dev").slice(0, 7) },
   headers: async () => [

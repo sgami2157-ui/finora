@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Icon, Logo } from "./Icon";
 
 export default function AuthShell({ mode, children }: { mode: "login" | "register"; children: ReactNode }) {
@@ -6,7 +7,7 @@ export default function AuthShell({ mode, children }: { mode: "login" | "registe
   return (
     <div className="auth">
       <aside className="auth-brand">
-        <a href="/"><Logo size={40} /></a>
+        <Link href="/"><Logo size={40} /></Link>
         <div className="auth-msg">
           <h2>{reg ? "Mulai catat keuangan bisnis Anda dengan benar." : "Selamat datang kembali."}</h2>
           <ul>
@@ -18,7 +19,7 @@ export default function AuthShell({ mode, children }: { mode: "login" | "registe
         <small>© 2026 FINORA</small>
       </aside>
       <section className="auth-form">
-        <a href="/" className="auth-back" aria-label="Kembali ke halaman utama"><span aria-hidden="true">←</span> Kembali</a>
+        <Link href="/" className="auth-back" aria-label="Kembali ke halaman utama"><span aria-hidden="true">←</span> Kembali</Link>
         <div className="auth-box">{children}</div>
       </section>
     </div>
