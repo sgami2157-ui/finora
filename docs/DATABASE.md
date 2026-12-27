@@ -27,6 +27,7 @@ Sumber kebenaran skema: berkas di `supabase/migrations/` (diterapkan berurutan m
 | 0023 | **Belum diterapkan ke produksi.** Penjaga inventory_movements + perbarui create_sale/stock_in/adjust_stock | 0006, 0019 |
 | 0024 | **Belum diterapkan ke produksi.** Pengerasan hak akses (cabut anon, audit_logs append-only, cabut TRUNCATE/TRIGGER/REFERENCES dari klien) | 0001 |
 | 0025 | **Belum diterapkan ke produksi.** Hak akses minimal: jurnal manual hanya accountant+, RLS akun, penjaga `locked_until`, `adjust_stock` accountant+, tabel dan RPC permintaan opname | 0010, 0015, 0023, 0024 |
+| 0026 | **Belum diterapkan ke produksi/staging.** Fitur waste: tabel `waste_logs` (hanya-tambah, RLS, penjaga trigger) dan RPC `record_waste` (owner/admin/accountant), `request_waste` (staf ke atas) dan `review_waste` (owner/admin/accountant) dengan tabel `waste_requests` ( jurnal Dr 6-1700 Beban Waste / Cr 1-1400, pergerakan stok `adjustment` negatif, satu transaksi; akun 6-1700 dibuat otomatis per usaha saat waste pertama) | 0023, 0025 |
 
 ## Aturan penulisan migrasi
 1. Hanya perubahan skema/fungsi. **Koreksi data tidak boleh masuk `supabase/migrations/`** (lihat `supabase/data-fixes/README.md`).
@@ -43,7 +44,7 @@ Dua berkas ini memuat koreksi data khusus produksi (UUID bisnis, assert jumlah b
 - Dampak ke database baru/staging: koreksi tidak berjalan.
 
 ## PERINGATAN: versi migrasi repo tidak cocok dengan catatan produksi
-Berkas repo bernomor `0001_…`..`0025_…`, sedangkan catatan migrasi produksi memakai versi timestamp (mis. `20261213040722` untuk 0020; lihat `list_migrations`). Akibatnya `supabase db push` ke **produksi** akan menganggap semua berkas belum diterapkan dan mencoba menjalankannya. **Jangan memakai `supabase db push` ke produksi.** Terapkan migrasi baru satu per satu (SQL editor atau MCP `apply_migration`), atau lebih dulu rekonsiliasi riwayat dengan `supabase migration repair` (diuji di staging). Untuk project baru/staging `db push` aman karena riwayat kosong.
+Berkas repo bernomor `0001_…`..`0026_…`, sedangkan catatan migrasi produksi memakai versi timestamp (mis. `20261213040722` untuk 0020; lihat `list_migrations`). Akibatnya `supabase db push` ke **produksi** akan menganggap semua berkas belum diterapkan dan mencoba menjalankannya. **Jangan memakai `supabase db push` ke produksi.** Terapkan migrasi baru satu per satu (SQL editor atau MCP `apply_migration`), atau lebih dulu rekonsiliasi riwayat dengan `supabase migration repair` (diuji di staging). Untuk project baru/staging `db push` aman karena riwayat kosong.
 
 ## Prosedur
 ### 1. Database kosong (lokal/CI)

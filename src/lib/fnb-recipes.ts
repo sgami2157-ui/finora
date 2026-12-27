@@ -8,6 +8,18 @@ export type Unit = "g" | "ml" | "pcs";
 export type SuggestedItem = { name: string; qty: number; unit: Unit; pokok?: boolean; note?: string };
 export type Dish = { id: string; label: string; keywords: string[]; portion: string; items: SuggestedItem[] };
 
+/** Sate jeroan/bagian ayam (ati, kulit, ceker, kepala): bumbu bacem/bakar yang sama, bahan pokok berbeda. */
+const sateBagian = (id: string, label: string, key: string, name: string, qty: number, unit: Unit, note: string): Dish => ({
+  id, label, keywords: [key], portion: "5 tusuk + nasi/lontong (sesuaikan)", items: [
+    { name, qty, unit, pokok: true, note },
+    { name: "Beras", qty: 80, unit: "g", pokok: true, note: "jadi ±180 g nasi matang; hapus bila dijual tanpa nasi" },
+    { name: "Tusuk sate", qty: 5, unit: "pcs" },
+    { name: "Kecap manis", qty: 20, unit: "ml" }, { name: "Gula merah", qty: 8, unit: "g" },
+    { name: "Bawang merah", qty: 12, unit: "g" }, { name: "Bawang putih", qty: 6, unit: "g" }, { name: "Ketumbar", qty: 1, unit: "g" },
+    { name: "Garam", qty: 2, unit: "g" }, { name: "Minyak goreng", qty: 15, unit: "ml", note: "merebus/menumis bumbu dan mengolesi saat dibakar" },
+    { name: "Arang / bahan bakar bakar", qty: 40, unit: "g", note: "perkiraan; sesuaikan alat bakar Anda" },
+  ] });
+
 export const DISHES: Dish[] = [
   { id: "pecel-lele", label: "Pecel Lele", keywords: ["pecel lele", "lele"], portion: "1 ekor lele + nasi + sambal + lalapan", items: [
     { name: "Lele segar", qty: 180, unit: "g", pokok: true, note: "±1 ekor ukuran konsumsi (4–5 ekor/kg)" },
@@ -75,6 +87,38 @@ export const DISHES: Dish[] = [
     { name: "Jeruk (peras)", qty: 100, unit: "g", pokok: true }, { name: "Gula pasir", qty: 20, unit: "g" },
     { name: "Es batu", qty: 150, unit: "g" }, { name: "Air", qty: 150, unit: "ml" },
   ] },
+  { id: "ayam-bakar", label: "Ayam Bakar", keywords: ["ayam bakar"], portion: "1 potong ayam + nasi + sambal + lalapan", items: [
+    { name: "Ayam (potong paha/dada)", qty: 130, unit: "g", pokok: true, note: "±1 potong; 1 ekor 1 kg dibagi 8" },
+    { name: "Beras", qty: 90, unit: "g", pokok: true, note: "jadi ±200 g nasi matang" },
+    { name: "Bawang merah", qty: 20, unit: "g", note: "bumbu ungkep" }, { name: "Bawang putih", qty: 10, unit: "g" }, { name: "Kemiri", qty: 4, unit: "g" },
+    { name: "Ketumbar", qty: 2, unit: "g" }, { name: "Kunyit", qty: 3, unit: "g" }, { name: "Jahe", qty: 3, unit: "g" }, { name: "Lengkuas", qty: 5, unit: "g" },
+    { name: "Serai", qty: 3, unit: "g" }, { name: "Daun salam", qty: 1, unit: "g" }, { name: "Garam", qty: 3, unit: "g" },
+    { name: "Kecap manis", qty: 20, unit: "ml", note: "olesan saat dibakar" }, { name: "Gula merah", qty: 10, unit: "g" },
+    { name: "Minyak goreng", qty: 20, unit: "ml", note: "menumis bumbu dan mengolesi" },
+    { name: "Arang / bahan bakar bakar", qty: 40, unit: "g", note: "perkiraan; sesuaikan alat bakar Anda" },
+    { name: "Cabai rawit", qty: 20, unit: "g", note: "sambal" }, { name: "Tomat", qty: 30, unit: "g" }, { name: "Terasi", qty: 2, unit: "g" },
+    { name: "Timun", qty: 40, unit: "g", note: "lalapan" }, { name: "Kol", qty: 30, unit: "g", note: "lalapan" }, { name: "Kemangi", qty: 5, unit: "g", note: "lalapan" },
+  ] },
+  { id: "tahu-goreng", label: "Tahu Goreng", keywords: ["tahu goreng", "tahu"], portion: "3 potong", items: [
+    { name: "Tahu putih", qty: 3, unit: "pcs", pokok: true, note: "±3 potong; sesuaikan ukuran" },
+    { name: "Minyak goreng", qty: 40, unit: "ml", note: "menggoreng; sebagian bisa dipakai ulang" },
+    { name: "Bawang putih", qty: 3, unit: "g", note: "bumbu rendam" }, { name: "Garam", qty: 1, unit: "g" }, { name: "Ketumbar", qty: 0.5, unit: "g" },
+  ] },
+  { id: "tempe-goreng", label: "Tempe Goreng", keywords: ["tempe goreng", "tempe", "mendoan"], portion: "3 iris", items: [
+    { name: "Tempe", qty: 100, unit: "g", pokok: true, note: "±3 iris" },
+    { name: "Minyak goreng", qty: 40, unit: "ml", note: "menggoreng; sebagian bisa dipakai ulang" },
+    { name: "Bawang putih", qty: 3, unit: "g" }, { name: "Ketumbar", qty: 1, unit: "g" }, { name: "Garam", qty: 1, unit: "g" },
+    { name: "Tepung terigu", qty: 15, unit: "g", note: "hanya bila dibuat mendoan; hapus bila tidak" },
+  ] },
+  { id: "lalapan", label: "Lalapan + Sambal", keywords: ["lalapan"], portion: "1 porsi tambahan", items: [
+    { name: "Timun", qty: 50, unit: "g", pokok: true }, { name: "Kol", qty: 40, unit: "g", pokok: true }, { name: "Kemangi", qty: 5, unit: "g" },
+    { name: "Tomat", qty: 30, unit: "g" }, { name: "Cabai rawit", qty: 15, unit: "g", note: "sambal" }, { name: "Bawang merah", qty: 10, unit: "g" },
+    { name: "Terasi", qty: 1, unit: "g" }, { name: "Garam", qty: 1, unit: "g" }, { name: "Minyak goreng", qty: 5, unit: "ml", note: "menumis sambal" },
+  ] },
+  sateBagian("sate-ati", "Sate Ati Ayam", "sate ati", "Ati ayam", 100, "g", "±5 tusuk"),
+  sateBagian("sate-kulit", "Sate Kulit Ayam", "sate kulit", "Kulit ayam", 100, "g", "±5 tusuk; kulit menyusut saat digoreng/dibakar"),
+  sateBagian("sate-ceker", "Sate Ceker Ayam", "sate ceker", "Ceker ayam", 150, "g", "±5 tusuk (2–3 ceker per tusuk), setelah diungkep"),
+  sateBagian("sate-kepala", "Sate Kepala Ayam", "sate kepala", "Kepala ayam", 5, "pcs", "1 kepala per tusuk"),
 ];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();

@@ -24,6 +24,9 @@ Sumber: pembacaan katalog produksi (hanya-baca), tes pada DB terisolasi, dan pem
 - Service-role key hanya di `src/lib/supabase/server.ts` (fungsi server khusus) dan `src/app/api/cron/notify/route.ts` (dilindungi `CRON_SECRET`); tidak ada di kode klien. Tidak ada kunci di repositori (hanya nama variabel di `.env.example`).
 - Token Google Drive dienkripsi (`TOKEN_ENCRYPTION_KEY`), kolom token tidak dapat dibaca klien (hak kolom).
 
+## Waste (0026)
+`record_waste`: hanya owner/admin/accountant; `waste_logs` tanpa UPDATE/DELETE/TRUNCATE untuk pengguna, INSERT hanya lewat bendera `finora.waste_write`. Diuji `supabase/tests/waste.sql`. Staf mengajukan lewat `request_waste`; `waste_requests` hanya diproses lewat `review_waste` (owner/admin/accountant, bendera `finora.waste_review`), meniru alur opname.
+
 ## Matriks peran (setelah 0025; diuji `role_matrix.sql`, 61 pemeriksaan, dan `adversarial_guards.sql`)
 | Operasi | owner | admin | accountant | staff | viewer |
 |---|---|---|---|---|---|

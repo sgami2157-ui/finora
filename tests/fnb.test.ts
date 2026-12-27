@@ -34,3 +34,25 @@ test("harga per kg dikonversi ke per gram dan HPP dihitung dari bahan yang berha
 test("formatQty memakai kg/liter untuk jumlah besar", () => {
   assert.equal(formatQty(1800, "g"), "1,8 kg"); assert.equal(formatQty(250, "ml"), "250 ml"); assert.equal(formatQty(3, "pcs"), "3 pcs");
 });
+
+test("menu baru: ayam bakar, tahu, tempe, lalapan, dan sate bagian ayam dikenali dengan prioritas benar", () => {
+  assert.equal(matchDish("Ayam Bakar Madu")?.id, "ayam-bakar");
+  assert.equal(matchDish("Ayam bakar + lalapan")?.id, "ayam-bakar");
+  assert.equal(matchDish("Tahu Goreng Crispy")?.id, "tahu-goreng");
+  assert.equal(matchDish("Tempe Mendoan")?.id, "tempe-goreng");
+  assert.equal(matchDish("Lalapan Komplit")?.id, "lalapan");
+  assert.equal(matchDish("Lele Goreng")?.id, "pecel-lele");
+  assert.equal(matchDish("Sate Ati")?.id, "sate-ati");
+  assert.equal(matchDish("Sate Kulit Crispy")?.id, "sate-kulit");
+  assert.equal(matchDish("Sate Ceker")?.id, "sate-ceker");
+  assert.equal(matchDish("Sate Kepala")?.id, "sate-kepala");
+  assert.equal(matchDish("Sate Ayam")?.id, "sate-ayam");
+  assert.equal(matchDish("Sate Taichan")?.id, "sate-ayam");
+});
+test("sate bagian ayam: bahan pokok sesuai bagian, tanpa harga bawaan, id unik", () => {
+  const pokok = (id: string) => DISHES.find((d) => d.id === id)!.items.filter((i) => i.pokok).map((i) => i.name);
+  assert.ok(pokok("sate-ati").includes("Ati ayam") && pokok("sate-kulit").includes("Kulit ayam"));
+  assert.ok(pokok("sate-ceker").includes("Ceker ayam") && pokok("sate-kepala").includes("Kepala ayam"));
+  assert.equal(new Set(DISHES.map((d) => d.id)).size, DISHES.length);
+  for (const d of DISHES) for (const i of d.items) assert.ok(!("price" in i) && !("ref_price" in i), `harga bawaan di ${d.id}/${i.name}`);
+});
