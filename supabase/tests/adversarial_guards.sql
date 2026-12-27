@@ -78,7 +78,7 @@ begin
   -- (b) hanya fungsi dalam daftar putih yang boleh memanggil set_config pada bendera finora.*
   select string_agg(p.proname, ',' order by p.proname) into function_list from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.prosrc ~ 'set_config\(\s*''finora\.' and p.proname not in (
-      'adjust_stock','bank_begin','close_month','close_year','create_invoice','create_sale','record_payment','record_transfer','reopen_period','review_stock_adjustment','stock_in','void_invoice','post_statement_item','bank_finish','reverse_journal_entry','create_journal_entry','record_owner_equity','record_waste');
+      'adjust_stock','bank_begin','close_month','close_year','create_invoice','create_sale','record_payment','record_transfer','reopen_period','review_stock_adjustment','review_waste','stock_in','void_invoice','post_statement_item','bank_finish','reverse_journal_entry','create_journal_entry','record_owner_equity','record_waste');
   if function_list is not null then raise exception 'GAGAL: fungsi tak terdaftar mengatur bendera finora.*: %', function_list; end if;
   -- tidak ada fungsi publik yang mengeksekusi SQL dinamis dari parameter, atau menerima nama konfigurasi
   select string_agg(p.proname, ',') into function_list from pg_proc p

@@ -27,7 +27,7 @@ Sumber kebenaran skema: berkas di `supabase/migrations/` (diterapkan berurutan m
 | 0023 | **Belum diterapkan ke produksi.** Penjaga inventory_movements + perbarui create_sale/stock_in/adjust_stock | 0006, 0019 |
 | 0024 | **Belum diterapkan ke produksi.** Pengerasan hak akses (cabut anon, audit_logs append-only, cabut TRUNCATE/TRIGGER/REFERENCES dari klien) | 0001 |
 | 0025 | **Belum diterapkan ke produksi.** Hak akses minimal: jurnal manual hanya accountant+, RLS akun, penjaga `locked_until`, `adjust_stock` accountant+, tabel dan RPC permintaan opname | 0010, 0015, 0023, 0024 |
-| 0026 | **Belum diterapkan ke produksi/staging.** Fitur waste: tabel `waste_logs` (hanya-tambah, RLS, penjaga trigger) dan RPC `record_waste` (owner/admin/accountant; jurnal Dr 6-1700 Beban Waste / Cr 1-1400, pergerakan stok `adjustment` negatif, satu transaksi; akun 6-1700 dibuat otomatis per usaha saat waste pertama) | 0023, 0025 |
+| 0026 | **Belum diterapkan ke produksi/staging.** Fitur waste: tabel `waste_logs` (hanya-tambah, RLS, penjaga trigger) dan RPC `record_waste` (owner/admin/accountant), `request_waste` (staf ke atas) dan `review_waste` (owner/admin/accountant) dengan tabel `waste_requests` ( jurnal Dr 6-1700 Beban Waste / Cr 1-1400, pergerakan stok `adjustment` negatif, satu transaksi; akun 6-1700 dibuat otomatis per usaha saat waste pertama) | 0023, 0025 |
 
 ## Aturan penulisan migrasi
 1. Hanya perubahan skema/fungsi. **Koreksi data tidak boleh masuk `supabase/migrations/`** (lihat `supabase/data-fixes/README.md`).

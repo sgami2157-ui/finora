@@ -26,7 +26,7 @@ declare
   own uuid := (select user_id from business_members where role = 'owner' limit 1);
   stf uuid := '00000000-0000-0000-0000-0000000000f3'; vwr uuid := '00000000-0000-0000-0000-0000000000f4';
   c uuid; pid uuid; d date := jakarta_today(); w uuid; q0 numeric; v0 numeric; q1 numeric; v1 numeric; dr numeric; cr numeric; r text;
-  nm int; nj int; nw int; sumq numeric; sumv numeric; wst uuid; inv uuid;
+  nm int; nj int; nw int; sumq numeric; sumv numeric; wst uuid; inv uuid; rq uuid;
 begin
   select id into c from cash_accounts where business_id = b and is_active limit 1;
   pid := create_product(b, 'UJI-WASTE-' || substr(gen_random_uuid()::text,1,6), null, 5000);
@@ -85,6 +85,36 @@ begin
   perform pg_temp.try(own, format('select record_waste(%L, %L, 1, %L, ''tumpah'', null)', b, pid, d));
   if coalesce(current_setting('finora.stock_write', true), '') <> '' or coalesce(current_setting('finora.waste_write', true), '') <> '' then raise exception 'GAGAL: bendera tidak direset'; end if;
 
+  -- 5b. permintaan waste dari staf: diajukan staf, diputuskan owner/admin/accountant
+  perform stock_in(b, pid, 4, 1000, d, 'Pemasok uji', null, c);
+  select stock_qty, stock_value into q0, v0 from products where id = pid; select count(*) into nw from waste_logs where business_id = b; select count(*) into nj from journal_entries where business_id = b;
+  r := pg_temp.try(stf, format('select request_waste(%L, %L, 2, %L, ''gosong'', ''uji staf'')', b, pid, d)); if r <> 'ok' then raise exception 'GAGAL: staf tidak bisa mengajukan waste: %', r; end if;
+  if (select stock_qty from products where id = pid) <> q0 or (select count(*) from waste_logs where business_id = b) <> nw or (select count(*) from journal_entries where business_id = b) <> nj then
+    raise exception 'GAGAL: pengajuan staf sudah mengubah stok/jurnal'; end if;
+  select id into rq from waste_requests where business_id = b and status = 'pending' limit 1;
+  if rq is null then raise exception 'GAGAL: permintaan tidak tercatat'; end if;
+  r := pg_temp.try(vwr, format('select request_waste(%L, %L, 1, %L, ''rusak'', null)', b, pid, d)); if r not like 'DITOLAK%' then raise exception 'GAGAL: viewer boleh mengajukan'; end if;
+  r := pg_temp.try(stf, format('select request_waste(%L, %L, 99, %L, ''rusak'', null)', b, pid, d)); if r not like 'DITOLAK%' then raise exception 'GAGAL: pengajuan melebihi stok diterima'; end if;
+  r := pg_temp.try(stf, format('select request_waste(%L, %L, 1, %L, ''karangan'', null)', b, pid, d)); if r not like 'DITOLAK%' then raise exception 'GAGAL: alasan tak valid diterima'; end if;
+  r := pg_temp.try(stf, format('select review_waste(%L, true, null)', rq)); if r not like 'DITOLAK%' then raise exception 'GAGAL: staf boleh menyetujui'; end if;
+  r := pg_temp.try(stf, format('update waste_requests set status = ''approved'' where id = %L', rq)); if r not like 'DITOLAK%' then raise exception 'GAGAL: staf UPDATE langsung'; end if;
+  r := pg_temp.try(own, format('update waste_requests set status = ''approved'' where id = %L', rq)); if r not like 'DITOLAK%' then raise exception 'GAGAL: UPDATE langsung (owner) tanpa review diterima'; end if;
+  r := pg_temp.try(stf, format('delete from waste_requests where id = %L', rq)); if r not like 'DITOLAK%' then raise exception 'GAGAL: staf DELETE'; end if;
+  r := pg_temp.try(stf, format('insert into waste_requests(business_id, product_id, qty, reason, waste_date, status) values (%L, %L, 1, ''rusak'', %L, ''approved'')', b, pid, d)); if r not like 'DITOLAK%' then raise exception 'GAGAL: staf menyisipkan permintaan berstatus approved'; end if;
+  r := pg_temp.try(own, format('select review_waste(%L, true, ''ok'')', rq)); if r <> 'ok' then raise exception 'GAGAL: owner gagal menyetujui: %', r; end if;
+  if (select stock_qty from products where id = pid) <> q0 - 2 then raise exception 'GAGAL: stok tidak berkurang setelah persetujuan'; end if;
+  if (select count(*) from waste_logs where business_id = b) <> nw + 1 or (select count(*) from journal_entries where business_id = b) <> nj + 1 then raise exception 'GAGAL: log/jurnal waste tidak tercipta tepat satu'; end if;
+  if not exists (select 1 from waste_requests where id = rq and status = 'approved' and reviewed_by = own and waste_log_id is not null) then raise exception 'GAGAL: status permintaan tidak benar'; end if;
+  r := pg_temp.try(own, format('select review_waste(%L, true, null)', rq)); if r not like 'DITOLAK%' then raise exception 'GAGAL: review ulang diterima'; end if;
+  if (select count(*) from waste_logs where business_id = b) <> nw + 1 then raise exception 'GAGAL: review ulang menggandakan waste'; end if;
+  -- tolak: stok tetap
+  perform pg_temp.try(stf, format('select request_waste(%L, %L, 1, %L, ''rusak'', null)', b, pid, d));
+  select id into rq from waste_requests where business_id = b and status = 'pending' limit 1;
+  select stock_qty into q0 from products where id = pid; select count(*) into nw from waste_logs where business_id = b;
+  r := pg_temp.try(own, format('select review_waste(%L, false, ''tidak perlu'')', rq)); if r <> 'ok' then raise exception 'GAGAL: tolak: %', r; end if;
+  if (select stock_qty from products where id = pid) <> q0 or (select count(*) from waste_logs where business_id = b) <> nw or not exists (select 1 from waste_requests where id = rq and status = 'rejected') then raise exception 'GAGAL: penolakan mengubah stok/log'; end if;
+  if coalesce(current_setting('finora.waste_review', true), '') <> '' then raise exception 'GAGAL: finora.waste_review tidak direset'; end if;
+
   -- 6. periode terkunci menolak waste tanpa efek sebagian
   perform set_config('finora.period_write', '1', true);
   update business_settings set locked_until = d where business_id = b; perform set_config('finora.period_write', '', true);
@@ -92,6 +122,11 @@ begin
   r := pg_temp.try(own, format('select record_waste(%L, %L, 1, %L, ''rusak'', null)', b, pid, d)); if r not like 'DITOLAK%' then raise exception 'GAGAL: waste pada periode terkunci diterima'; end if;
   if (select stock_qty from products where id = pid) <> q0 or (select count(*) from waste_logs where business_id = b) <> nw then raise exception 'GAGAL: efek sebagian pada periode terkunci'; end if;
 
-  raise exception 'ROLLBACK_OK waste: jurnal seimbang (Dr 6-1700 / Cr 1-1400), stok & pergerakan konsisten, input buruk tanpa efek sebagian, staf/viewer ditolak, log tak dapat diubah, periode terkunci dihormati';
+  perform pg_temp.try(stf, format('select request_waste(%L, %L, 1, %L, ''rusak'', null)', b, pid, d - 1));
+  select id into rq from waste_requests where business_id = b and status = 'pending' and waste_date = d - 1 limit 1;
+  r := pg_temp.try(own, format('select review_waste(%L, true, null)', rq)); if r not like 'DITOLAK%' then raise exception 'GAGAL: persetujuan pada periode terkunci diterima'; end if;
+  if not exists (select 1 from waste_requests where id = rq and status = 'pending') or (select stock_qty from products where id = pid) <> q0 then raise exception 'GAGAL: persetujuan gagal mengubah status/stok sebagian'; end if;
+
+  raise exception 'ROLLBACK_OK waste: jurnal seimbang (Dr 6-1700 / Cr 1-1400), stok & pergerakan konsisten, input buruk tanpa efek sebagian, staf/viewer ditolak, staf mengajukan & owner/admin/accountant memutuskan, log tak dapat diubah, periode terkunci dihormati';
 end $$;
 rollback;

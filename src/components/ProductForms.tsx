@@ -148,7 +148,7 @@ export const WASTE_REASONS: { value: string; label: string }[] = [
 ];
 
 /** Catat barang terbuang: stok berkurang pada modal rata-rata, dan jurnal Beban Waste / Persediaan dibuat otomatis (dijaga di database). */
-function Waste({ businessId, products }: { businessId: string; products: Prod[] }) {
+function Waste({ businessId, products, canPost }: { businessId: string; products: Prod[]; canPost: boolean }) {
   const router = useRouter();
   const [product, setProduct] = useState(products[0]?.id ?? ""); const [qty, setQty] = useState(""); const [reason, setReason] = useState("kedaluwarsa");
   const [date, setDate] = useState(todayJakarta()); const [note, setNote] = useState("");
@@ -161,10 +161,13 @@ function Waste({ businessId, products }: { businessId: string; products: Prod[] 
     if (q == null || q <= 0) return setError("Isi jumlah yang terbuang (lebih dari 0).");
     if (cur && q > cur.stock_qty) return setError("Jumlah melebihi stok yang tercatat.");
     setBusy(true);
-    const { error: err } = await supabaseBrowser().rpc("record_waste", { p_business: businessId, p_product: product, p_qty: q, p_date: date, p_reason: reason, p_note: note || null });
+    // Pemilik/admin/akuntan mencatat langsung; staf mengajukan permintaan yang disetujui dulu (peran dijaga di database).
+    const { error: err } = await supabaseBrowser().rpc(canPost ? "record_waste" : "request_waste", { p_business: businessId, p_product: product, p_qty: q, p_date: date, p_reason: reason, p_note: note || null });
     setBusy(false);
     if (err) return setError(friendlyError(err.message));
-    toast("Waste dicatat."); setOk("Waste dicatat: stok berkurang dan biayanya masuk Beban Waste."); setQty(""); setNote(""); router.refresh();
+    if (canPost) { toast("Waste dicatat."); setOk("Waste dicatat: stok berkurang dan biayanya masuk Beban Waste."); }
+    else { toast("Permintaan terkirim."); setOk("Permintaan waste terkirim. Stok berubah setelah disetujui pemilik, admin, atau akuntan."); }
+    setQty(""); setNote(""); router.refresh();
   }
   return (
     <form onSubmit={submit} className="form">
@@ -183,7 +186,7 @@ function Waste({ businessId, products }: { businessId: string; products: Prod[] 
       <label className="field"><span>Catatan (opsional)</span><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} placeholder="Mis. kulkas mati semalam" /></label>
       {q != null && q > 0 && unit > 0 && <small className="hint">Perkiraan nilai waste: {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Math.round(q * unit))}</small>}
       <Msg error={error} ok={ok} />
-      <button className="primary lg" aria-busy={busy} disabled={busy || q == null}>{busy ? "Menyimpan…" : "Catat waste"}</button>
+      <button className="primary lg" aria-busy={busy} disabled={busy || q == null}>{busy ? "Menyimpan…" : canPost ? "Catat waste" : "Kirim permintaan"}</button>
     </form>
   );
 }
@@ -197,11 +200,11 @@ export function ProductActions({ businessId, products, cashAccounts, canPostAdju
         <button type="button" role="tab" aria-selected={tab === "new"} className={tab === "new" ? "on" : ""} onClick={() => setTab("new")}>Produk baru</button>
         <button type="button" role="tab" aria-selected={tab === "in"} className={tab === "in" ? "on" : ""} onClick={() => setTab("in")} disabled={!has}>Tambah stok</button>
         <button type="button" role="tab" aria-selected={tab === "adj"} className={tab === "adj" ? "on" : ""} onClick={() => setTab("adj")} disabled={!has}>Hitung ulang</button>
-        {canPostAdjustment && <button type="button" role="tab" aria-selected={tab === "waste"} className={tab === "waste" ? "on" : ""} onClick={() => setTab("waste")} disabled={!has}>Waste</button>}
+        <button type="button" role="tab" aria-selected={tab === "waste"} className={tab === "waste" ? "on" : ""} onClick={() => setTab("waste")} disabled={!has}>Waste</button>
       </div>
       {tab === "new" && <NewProduct businessId={businessId} />}
       {tab === "in" && has && <StockIn businessId={businessId} products={products} cashAccounts={cashAccounts} />}
-      {tab === "waste" && has && canPostAdjustment && <Waste businessId={businessId} products={products} />}
+      {tab === "waste" && has && <Waste businessId={businessId} products={products} canPost={canPostAdjustment} />}
       {tab === "adj" && has && <Adjust businessId={businessId} products={products} canPost={canPostAdjustment} />}
     </div>
   );
@@ -271,6 +274,35 @@ export function StockRequests({ requests, canReview }: { requests: StockRequest[
       {requests.map((r) => (
         <div key={r.id} className="row">
           <div><strong>{r.product_name}</strong><small className="sub">Tercatat {qtyFmt(r.current_qty)} → hasil hitung {qtyFmt(r.counted_qty)} · {r.count_date}{r.reason ? ` · ${r.reason}` : ""}</small></div>
+          {canReview
+            ? <div><button className="primary" disabled={busy === r.id} onClick={() => act(r.id, true)}>Setujui</button> <button disabled={busy === r.id} onClick={() => act(r.id, false)}>Tolak</button></div>
+            : <small className="hint">Menunggu persetujuan</small>}
+        </div>
+      ))}
+      {error && <div className="alert err" role="alert">{error}</div>}
+    </div>
+  );
+}
+
+export type WasteRequest = { id: string; product_name: string; qty: number; current_qty: number; reason: string; waste_date: string; note: string | null };
+
+export function WasteRequests({ requests, canReview }: { requests: WasteRequest[]; canReview: boolean }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null); const [error, setError] = useState<string | null>(null);
+  async function act(id: string, approve: boolean) {
+    setBusy(id); setError(null);
+    const { error: err } = await supabaseBrowser().rpc("review_waste", { p_request: id, p_approve: approve, p_note: null });
+    setBusy(null);
+    if (err) return setError(friendlyError(err.message));
+    toast(approve ? "Waste disetujui dan dicatat." : "Permintaan ditolak."); router.refresh();
+  }
+  const label = (v: string) => WASTE_REASONS.find((r) => r.value === v)?.label ?? v;
+  if (requests.length === 0) return <small className="hint">Tidak ada permintaan waste yang menunggu.</small>;
+  return (
+    <div className="form">
+      {requests.map((r) => (
+        <div key={r.id} className="row">
+          <div><strong>{r.product_name}</strong><small className="sub">{qtyFmt(r.qty)} dari stok {qtyFmt(r.current_qty)} · {label(r.reason)} · {r.waste_date}{r.note ? ` · ${r.note}` : ""}</small></div>
           {canReview
             ? <div><button className="primary" disabled={busy === r.id} onClick={() => act(r.id, true)}>Setujui</button> <button disabled={busy === r.id} onClick={() => act(r.id, false)}>Tolak</button></div>
             : <small className="hint">Menunggu persetujuan</small>}

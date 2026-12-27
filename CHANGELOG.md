@@ -4,7 +4,7 @@
 
 ### Phase 0 Final Review (belum diterapkan ke produksi)
 - **Preset menu F&B baru (tanpa migrasi, tanpa harga bawaan):** Ayam Bakar, Tahu Goreng, Tempe Goreng, Lalapan + Sambal, Sate Ati/Kulit/Ceker/Kepala Ayam (Pecel Lele sudah ada dan juga mengenali "lele"). Takaran adalah perkiraan umum yang dapat diedit; harga diisi pengguna sendiri.
-- **0026 waste:** panel Waste di halaman Produk (owner/admin/accountant): stok berkurang pada modal rata-rata, jurnal Beban Waste/Persediaan otomatis, log tidak dapat diubah, ringkasan bulanan per alasan. Waste bahan resep belum didukung karena bahan belum punya stok. Staf belum dapat mencatat waste (menunggu keputusan alur persetujuan).
+- **0026 waste:** tab Waste di halaman Produk. Owner/admin/accountant mencatat langsung (`record_waste`): stok berkurang pada modal rata-rata, jurnal Beban Waste/Persediaan otomatis, ringkasan bulanan per alasan. Staf mengajukan (`request_waste`) dan owner/admin/accountant menyetujui atau menolak (`review_waste`). Log waste tidak dapat diubah. Waste bahan resep belum didukung karena bahan belum punya stok.
 - **0025 hak akses minimal:** jurnal manual hanya owner/admin/accountant (S-6, juga menutup INSERT/UPDATE langsung ke tabel jurnal); akun hanya owner/admin/accountant (S-5); `business_settings.locked_until` hanya lewat `close_month`/`close_year`/`reopen_period` (S-10); `adjust_stock` accountant+; tabel `stock_adjustment_requests` + RPC `request_stock_adjustment`/`review_stock_adjustment`.
 - **0024:** ditambah pencabutan TRUNCATE/TRIGGER/REFERENCES dari anon/authenticated.
 - UI Produk: staf mengirim permintaan penyesuaian; panel persetujuan untuk owner/admin/akuntan.

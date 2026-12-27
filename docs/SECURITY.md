@@ -25,7 +25,7 @@ Sumber: pembacaan katalog produksi (hanya-baca), tes pada DB terisolasi, dan pem
 - Token Google Drive dienkripsi (`TOKEN_ENCRYPTION_KEY`), kolom token tidak dapat dibaca klien (hak kolom).
 
 ## Waste (0026)
-`record_waste`: hanya owner/admin/accountant; `waste_logs` tanpa UPDATE/DELETE/TRUNCATE untuk pengguna, INSERT hanya lewat bendera `finora.waste_write`. Diuji `supabase/tests/waste.sql`. Staf tidak dapat mencatat waste (keputusan pemilik: apakah perlu alur permintaan-persetujuan seperti opname).
+`record_waste`: hanya owner/admin/accountant; `waste_logs` tanpa UPDATE/DELETE/TRUNCATE untuk pengguna, INSERT hanya lewat bendera `finora.waste_write`. Diuji `supabase/tests/waste.sql`. Staf mengajukan lewat `request_waste`; `waste_requests` hanya diproses lewat `review_waste` (owner/admin/accountant, bendera `finora.waste_review`), meniru alur opname.
 
 ## Matriks peran (setelah 0025; diuji `role_matrix.sql`, 61 pemeriksaan, dan `adversarial_guards.sql`)
 | Operasi | owner | admin | accountant | staff | viewer |

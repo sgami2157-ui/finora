@@ -3,7 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getBusiness, getCashAccounts, getBalances, idr } from "@/lib/data";
 import { toCents } from "@/lib/accounting/money";
 import { fmtDate } from "@/lib/format";
-import { ProductActions, ProductRowActions, StockRequests, WASTE_REASONS } from "@/components/ProductForms";
+import { ProductActions, ProductRowActions, StockRequests, WasteRequests, WASTE_REASONS } from "@/components/ProductForms";
 import { Badge, Callout, Empty, Kpi, PageHead, Panel, Term } from "@/components/ui";
 import BusinessTypeSwitch, { type BusinessType } from "@/components/BusinessTypeSwitch";
 import RecipePanel, { type SavedRow } from "@/components/RecipePanel";
@@ -21,7 +21,7 @@ export default async function ProductsPage() {
   if (!biz) return (<><PageHead title="Produk & Persediaan" /><Empty icon="inbox" title="Buat bisnis terlebih dahulu"><a className="btn primary" href="/dashboard">Ke Dashboard</a></Empty></>);
 
   const sb = await supabaseServer();
-  const [cash, pRes, mRes, bal, setRes, ingRes, recRes, reqRes, userRes, wasteRes] = await Promise.all([
+  const [cash, pRes, mRes, bal, setRes, ingRes, recRes, reqRes, userRes, wasteRes, wreqRes] = await Promise.all([
     getCashAccounts(biz.id),
     sb.from("products").select("id,name,sku,sell_price,stock_qty,stock_value,min_stock").eq("business_id", biz.id).is("deleted_at", null).order("name").limit(500),
     sb.from("inventory_movements").select("id,product_id,movement,qty,total_cost,moved_on").eq("business_id", biz.id).not("product_id", "is", null).order("moved_on", { ascending: false }).order("created_at", { ascending: false }).limit(15),
@@ -32,6 +32,7 @@ export default async function ProductsPage() {
     sb.from("stock_adjustment_requests").select("id,product_id,counted_qty,count_date,reason").eq("business_id", biz.id).eq("status", "pending").order("created_at", { ascending: true }).limit(50),
     sb.auth.getUser(),
     sb.from("waste_logs").select("id,product_id,qty,total_cost,reason,waste_date").eq("business_id", biz.id).order("waste_date", { ascending: false }).order("created_at", { ascending: false }).limit(200),
+    sb.from("waste_requests").select("id,product_id,qty,reason,note,waste_date").eq("business_id", biz.id).eq("status", "pending").order("created_at", { ascending: true }).limit(50),
   ]);
   const bizType: BusinessType = (setRes.data as { business_type?: string } | null)?.business_type === "fnb" ? "fnb" : "umum";
   const ingById = new Map(((ingRes.data ?? []) as { id: string; name: string; unit: string; ref_price: number | string | null }[]).map((i) => [i.id, i]));
@@ -54,6 +55,9 @@ export default async function ProductsPage() {
     id: r.id, product_name: nameOf.get(r.product_id) ?? "Produk", counted_qty: Number(r.counted_qty), current_qty: qtyOf.get(r.product_id) ?? 0, count_date: r.count_date, reason: r.reason,
   }));
 
+  const wasteReqs = ((wreqRes.data ?? []) as { id: string; product_id: string; qty: number | string; reason: string; note: string | null; waste_date: string }[]).map((r) => ({
+    id: r.id, product_name: nameOf.get(r.product_id) ?? "Produk", qty: Number(r.qty), current_qty: qtyOf.get(r.product_id) ?? 0, reason: r.reason, waste_date: r.waste_date, note: r.note,
+  }));
   const wasteRows = (wasteRes.data ?? []) as { id: string; product_id: string; qty: number | string; total_cost: number | string; reason: string; waste_date: string }[];
   const wasteLabel = new Map(WASTE_REASONS.map((r) => [r.value, r.label]));
   const monthStart = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 8) + "01";
@@ -94,6 +98,11 @@ export default async function ProductsPage() {
       {(stockReqs.length > 0 || !canPost) && (
         <Panel title="Permintaan penyesuaian stok" desc="Hasil hitung dari staf menunggu persetujuan sebelum stok dan jurnal berubah">
           <StockRequests requests={stockReqs} canReview={canPost} />
+        </Panel>
+      )}
+      {(wasteReqs.length > 0 || !canPost) && (
+        <Panel title="Permintaan waste" desc="Waste yang diajukan staf menunggu persetujuan sebelum stok dan jurnal berubah">
+          <WasteRequests requests={wasteReqs} canReview={canPost} />
         </Panel>
       )}
       {wasteRows.length > 0 && (
